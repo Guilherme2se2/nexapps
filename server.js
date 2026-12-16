@@ -16,6 +16,7 @@ const crypto = require('crypto');
 const express = require('express');
 
 const store = require('./src/store');
+const { publicHealth } = require('./src/public-status');
 const { applyBotGrant } = require('./src/bot-grant-migration');
 const api = require('./src/api');
 const discord = require('./src/discord');
@@ -240,6 +241,11 @@ app.use('/api/checkout', createRateLimit({ windowMs: 5 * 60000, max: 20 }));
 app.use('/auth', createRateLimit({ windowMs: 15 * 60000, max: 60 }));
 app.use(express.json({ limit: '1mb' }));
 
+app.get('/api/status/health', (req, res) => {
+  res.set('Cache-Control', 'no-store');
+  res.json(publicHealth(store));
+});
+
 /* ------------------------------- OAuth Discord ------------------------------- */
 app.get('/auth/discord', (req, res) => {
   if (!discord.oauthConfigured()) return pending(res, 'Login com Discord', 'DISCORD_CLIENT_ID/DISCORD_CLIENT_SECRET');
@@ -354,6 +360,7 @@ app.get('/meusbots', (req, res) => {
   return res.redirect('/login');
 });
 app.get('/customer-dashboard.html', (req, res) => res.redirect('/dashboard'));
+app.get('/status', (req, res) => res.sendFile(path.join(PUBLIC_DIR, 'status.html')));
 app.use(express.static(PUBLIC_DIR, { extensions: ['html'], dotfiles: 'deny' }));
 app.get('/login', (req, res) => res.sendFile(path.join(PUBLIC_DIR, 'login.html')));
 app.get('/checkout', (req, res) => res.sendFile(path.join(PUBLIC_DIR, 'checkout.html')));
