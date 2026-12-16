@@ -52,7 +52,7 @@ function reconcileBotRuntimes() {
   let changed = false;
   for (const instance of state.botInstances || []) {
     if (Date.parse(instance.expiresAt) <= Date.now() && instance.subscriptionStatus !== 'expired') { instance.subscriptionStatus = 'expired'; changed = true; }
-    const eligible = instance.subscriptionStatus === 'active' && Date.parse(instance.expiresAt) > Date.now() && instance.settings?.discordBotTokenEncrypted;
+    const eligible = instance.runtimeEnabled !== false && instance.subscriptionStatus === 'active' && Date.parse(instance.expiresAt) > Date.now() && instance.settings?.discordBotTokenEncrypted;
     if (!eligible) {
       const running = botRuntimes.get(instance.id);
       if (running) { running.client.stop(); botRuntimes.delete(instance.id); }
@@ -71,7 +71,7 @@ function reconcileBotRuntimes() {
     }
     if (!token) continue;
     if (instance.status === 'online') void salesPanels.sync(instance, token, store.save).catch((error) => console.error(`[publicações] ${error.message}`));
-    const fingerprint = crypto.createHash('sha256').update(`${token}:${instance.settings?.guildId || ''}`).digest('hex');
+    const fingerprint = crypto.createHash('sha256').update(`${token}:${instance.settings?.guildId || ''}:${Boolean(instance.settings?.welcomeChannelId)}:${instance.runtimeRevision || 0}`).digest('hex');
     let running = botRuntimes.get(instance.id);
     if (running && running.fingerprint !== fingerprint) { running.client.stop(); botRuntimes.delete(instance.id); running = null; }
     if (!running) {

@@ -20,6 +20,7 @@ const { notifyWithdrawal, webhookConfigured } = require('./withdrawal-webhook');
 const { webhookUrl, postWebhook } = require('./safe-webhook');
 const { constantEqual } = require('./site-security');
 const salesPanels = require('./discord-sales-panels');
+const { registerBotWorkspace } = require('./bot-workspace');
 
 const { round, id: newId } = store;
 
@@ -282,6 +283,7 @@ function createApi() {
     req.ownedBot = bot; next();
   };
   const panelAccess = [requireCustomer, withOwnedBot];
+  registerBotWorkspace(router, { access: panelAccess, store, getBotToken, wrap });
   router.get('/my-bots/:id/discord-guilds', ...panelAccess, wrap(async (req, res) => {
     try {
       const token = getBotToken(req.ownedBot.id, req.ownedBot.ownerDiscordId);
@@ -604,7 +606,11 @@ function createApi() {
       try { await discord.botGuild(guildId, token); }
       catch { return res.status(400).json({ error: 'O bot não está neste servidor. Adicione-o ao servidor e tente novamente.' }); }
     }
+    const previousGuild = bot.settings.guildId;
     bot.settings = { ...(bot.settings || {}), displayName, welcomeMessage, guildId, ticketCategoryId, supportRoleId, ticketCategories };
+    if (previousGuild && previousGuild !== guildId) {
+      for (const key of ['ticketLogChannelId', 'salesLogChannelId', 'systemLogChannelId', 'welcomeChannelId', 'logGuildId']) delete bot.settings[key];
+    }
     if (identity) {
       bot.settings.discordBotId = identity.id;
       bot.settings.discordBotName = identity.username || '';

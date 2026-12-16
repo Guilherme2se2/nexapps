@@ -5,6 +5,7 @@ const fs = require('fs');
 const path = require('path');
 const { botProductInput, resolveCoupon, syncOrderStatus, isValidCpf } = require('../src/api');
 const salesPanels = require('../src/discord-sales-panels');
+const { ticketPayload } = require('../src/bot-workspace');
 const { createPanelCommands } = require('./panel-commands');
 const customEmoji = require('../src/discord-emoji');
 const stormWallet = require('../src/storm-wallet');
@@ -836,11 +837,7 @@ function createSalesInstance({ instance, token, discord, store, createCheckout, 
   }
 
   function ticketPanelPayload(panel) {
-    const types = (panel.ticketTypeIds || []).map(id => (instance.ticketTypes || []).find(t => t.id === id)).filter(Boolean).slice(0, 25);
-    const embed = { title: '🎫 ' + panel.title, description: panel.description, color: 0x20d990, ...(panel.image ? { image: { url: panel.image } } : {}) };
-    const control = types.length ? { type: 3, custom_id: 'nexpay:tt:select:' + panel.id, placeholder: 'Escolha o tipo de ticket',
-      options: types.map(t => ({ label: t.title, value: t.id, emoji: { name: '🎫' } })) } : button('nexpay:tp:open:' + panel.id, 'Abrir ticket', '🎫', 1);
-    return { embeds: [embed], components: [row(control)], allowed_mentions: { parse: [] } };
+    return ticketPayload(instance, 'panel', panel);
   }
 
   async function ticketTypeAction(interaction, customId) {
@@ -1223,7 +1220,11 @@ function createSalesInstance({ instance, token, discord, store, createCheckout, 
         if (!fields.displayName || ['guildId', 'ticketCategoryId', 'supportRoleId'].some(k => fields[k] && !/^\d{17,20}$/.test(fields[k]))) {
           return productReply(interaction, v2(container(text('⚠️ Informe um nome e IDs válidos do Discord. Abra /painel para tentar novamente.'))));
         }
+        const previousGuild = instance.settings?.guildId;
         instance.settings = { ...(instance.settings || {}), displayName: fields.displayName, guildId: fields.guildId, ticketCategoryId: fields.ticketCategoryId, supportRoleId: fields.supportRoleId, welcomeMessage: fields.welcomeMessage };
+        if (previousGuild && previousGuild !== fields.guildId) {
+          for (const key of ['ticketLogChannelId', 'salesLogChannelId', 'systemLogChannelId', 'welcomeChannelId', 'logGuildId']) delete instance.settings[key];
+        }
         instance.activityLogs ||= [];
         instance.activityLogs.unshift({ id: crypto.randomBytes(8).toString('hex'), action: 'Configurações atualizadas', detail: fields.displayName, at: new Date().toISOString() });
         instance.activityLogs = instance.activityLogs.slice(0, 500);
@@ -1430,6 +1431,17 @@ function createSalesInstance({ instance, token, discord, store, createCheckout, 
 
   const client = discord.createBot({
     token,
+    memberEvents: Boolean(instance.settings?.welcomeChannelId),
+    onMemberAdd: (member) => {
+      const s = instance.settings || {};
+      if (!s.welcomeChannelId || !s.welcomeMessage || String(member.guild_id) !== String(s.guildId) || member.user?.bot) return;
+      const userId = String(member.user?.id || '');
+      if (!/^\d{17,20}$/.test(userId)) return;
+      const content = String(s.welcomeMessage).replaceAll('{usuario}', '<@' + userId + '>');
+      void discord.apiRequest(token, 'POST', '/channels/' + s.welcomeChannelId + '/messages', {
+        content, allowed_mentions: { parse: [], users: [userId] }
+      }).catch(error => console.warn('[boas-vindas:' + instance.id + '] ' + error.message));
+    },
     activityName: instance.settings?.displayName || '🛍️ Vendas pelo Discord',
     onReady: async (ready) => {
       for (const ticket of store.getState().tickets || []) {

@@ -173,7 +173,7 @@ async function apiRequest(token, method, route, body, files = []) {
   return payload;
 }
 
-function createBot({ onReady, onInteraction, token: instanceToken = null, activityName = 'Nex Pay · pagamentos' } = {}) {
+function createBot({ onReady, onInteraction, onMemberAdd, memberEvents = false, token: instanceToken = null, activityName = 'Nex Pay · pagamentos' } = {}) {
   const handledInteractions = new Set();
   const token = String(instanceToken || botToken()).trim();
   const configured = instanceToken ? Boolean(token) : botConfigured();
@@ -217,7 +217,7 @@ function createBot({ onReady, onInteraction, token: instanceToken = null, activi
         startHeartbeat(msg.d.heartbeat_interval);
         send(2, {
           token,
-          intents: INTENTS,
+          intents: INTENTS | (memberEvents ? 2 : 0),
           properties: { os: process.platform, browser: 'Nex Pay', device: 'Nex Pay' }
         });
       } else if (msg.op === 11) {
@@ -236,6 +236,8 @@ function createBot({ onReady, onInteraction, token: instanceToken = null, activi
         console.log(`[bot] Conectado como ${status.tag} (${status.guilds} servidor(es)).`);
         setPresence();
         if (typeof onReady === 'function') onReady(msg.d);
+      } else if (msg.op === 0 && msg.t === 'GUILD_MEMBER_ADD' && memberEvents && typeof onMemberAdd === 'function') {
+        onMemberAdd(msg.d);
       } else if (msg.op === 0 && msg.t === 'INTERACTION_CREATE' && typeof onInteraction === 'function') {
         if (msg.d?.id) {
           if (handledInteractions.has(msg.d.id)) return;

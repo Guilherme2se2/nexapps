@@ -14,6 +14,8 @@ Este arquivo separa os recursos pedidos no documento anexado do que o código de
 - **Painel web por instância:** `/painel` e os atalhos `/config`, `/produto`, `/estoque`, `/cupom`, `/pedidos`, `/pagamentos`, `/personalizar` e `/logs` abrem seções da dashboard depois da checagem do proprietário.
 - **Tickets:** `/ticket` e o botão da loja permitem escolher categoria e criar canal privado. O fluxo inclui responsável, participantes, prioridade, fechamento, reabertura, avaliação e transcript do histórico recente do canal. Os tickets são separados por instância.
 - **Logs e relatórios:** dashboard mostra eventos gravados e resumo dos pedidos disponíveis para a instância.
+- **Integração da dashboard:** a seção Tickets permite criar, editar, excluir e publicar tipos e painéis usados pelo bot. Configurações permite selecionar canais de logs, ajustar feedback e controlar a execução da instância.
+- **Boas-vindas:** configure a mensagem em Geral e o canal em Integração com Discord. O envio requer habilitar Server Members Intent no Discord Developer Portal. Use `{usuario}` para mencionar o novo membro.
 
 ## Limites atuais
 
