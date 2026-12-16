@@ -88,7 +88,7 @@ function storefront(instance) {
     return v2(container(
       text(`# 🛍️ ${shopName}`), separator(),
       text('📦 Esta loja ainda não tem produtos ativos. O responsável pode cadastrar e publicar produtos no painel da Nex Pay.'),
-      row(linkButton(`${String(process.env.APP_URL || 'https://nexapps.discloud.dev').replace(/\/$/, '')}/bot-dashboard?id=${encodeURIComponent(instance.id)}`, '⚙️ Abrir painel', '⚙️'))
+      row(linkButton(`${String(process.env.APP_URL || 'https://nexapps.discloud.app').replace(/\/$/, '')}/bot-dashboard?id=${encodeURIComponent(instance.id)}`, '⚙️ Abrir painel', '⚙️'))
     ));
   }
   const select = {
@@ -113,7 +113,7 @@ function storefront(instance) {
 }
 
 function selectedProductResponse(instance, product) {
-  const url = new URL('/checkout', String(process.env.APP_URL || 'https://nexapps.discloud.dev'));
+  const url = new URL('/checkout', String(process.env.APP_URL || 'https://nexapps.discloud.app'));
   url.searchParams.set('bot', instance.id);
   url.searchParams.set('product', product.id);
   return v2(container(

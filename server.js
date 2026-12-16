@@ -109,7 +109,7 @@ function reconcileBotRuntimes() {
 
 const PORT = Number(process.env.PORT) || 8080;
 const HOST = process.env.HOST || '0.0.0.0';
-const APP_URL = String(process.env.APP_URL || 'https://nexapps.discloud.dev').replace(/\/+$/, '');
+const APP_URL = String(process.env.APP_URL || 'https://nexapps.discloud.app').replace(/\/+$/, '');
 const PUBLIC_DIR = path.join(__dirname, 'public');
 
 const app = express();
