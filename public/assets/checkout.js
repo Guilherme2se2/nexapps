@@ -10,7 +10,7 @@
   function money(n) { return BRL.format(Number(n) || 0); }
   function $(id) { return document.getElementById(id); }
 
-  function h(tag, attrs, children) {
+  function h(tag, attrs) {
     var node = document.createElement(tag);
     if (attrs) {
       Object.keys(attrs).forEach(function (k) {
@@ -24,9 +24,9 @@
         else node.setAttribute(k, v);
       });
     }
-    (children || []).forEach(function (c) {
+    Array.prototype.slice.call(arguments, 2).flat(Infinity).forEach(function (c) {
       if (c === null || c === undefined) return;
-      node.appendChild(typeof c === 'string' ? document.createTextNode(c) : c);
+      node.appendChild(typeof c === 'string' || typeof c === 'number' ? document.createTextNode(String(c)) : c);
     });
     return node;
   }
