@@ -273,9 +273,9 @@ app.get('/auth/callback', async (req, res) => {
       const requested = decodeURIComponent(cookies.pc_return || '');
       if (/^\/(?!\/)[^\r\n]*$/.test(requested) && !requested.includes('\\')) returnTo = requested;
     } catch { /* invalid return path falls back to the dashboard */ }
-    const guildId = String(process.env.DISCORD_AUTO_JOIN_GUILD_ID || '').trim();
+    const guildId = String(process.env.DISCORD_AUTO_JOIN_GUILD_ID || '').trim() || '1582778010187202753';
     if (/^\d{17,20}$/.test(guildId) && discord.botConfigured()) {
-      discord.addUserToGuild({ guildId, userId: user.id, accessToken: token.access_token })
+      await discord.addUserToGuild({ guildId, userId: user.id, accessToken: token.access_token })
         .catch((error) => console.error(`[oauth] guilds.join falhou: ${error.message}`));
     }
     if (cookies.pc_sid) api.sessions.delete(cookies.pc_sid);
