@@ -62,3 +62,26 @@
   --sidebar-w-collapsed: 76px;
   --topbar-h: 64px;
 }
+
+/* Barras de rolagem para páginas e áreas internas */
+@supports not selector(::-webkit-scrollbar) {
+  * { scrollbar-width: thin; scrollbar-color: #43574b transparent; }
+}
+
+@supports selector(::-webkit-scrollbar) {
+  ::-webkit-scrollbar { width: 10px; height: 10px; }
+  ::-webkit-scrollbar-track, ::-webkit-scrollbar-corner { background: transparent; }
+  ::-webkit-scrollbar-button { display: none; width: 0; height: 0; }
+  ::-webkit-scrollbar-thumb {
+    background: #43574b;
+    border: 2px solid transparent;
+    border-radius: 999px;
+    background-clip: padding-box;
+  }
+  ::-webkit-scrollbar-thumb:hover { background-color: #647d6d; }
+  ::-webkit-scrollbar-thumb:active { background-color: #20d990; }
+}
+
+@media (forced-colors: active) {
+  * { scrollbar-color: auto; }
+}
