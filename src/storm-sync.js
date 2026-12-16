@@ -10,6 +10,7 @@
 
 const store = require('./store');
 const stormWallet = require('./storm-wallet');
+const { reconcileSaleFees } = require('./sale-fees');
 
 const { id: newId, round } = store;
 
@@ -73,7 +74,9 @@ function applyPayment(state, payment) {
   const status = walletStatus(payment);
   const order = state.orders.find((o) => o.walletPaymentId === payment.id || (payment.externalId && o.id === payment.externalId));
   if (order) {
-    if (!stormWallet.matchesPayment(order, payment) || order.status === status || order.status === 'approved') return 'unchanged';
+    if (!stormWallet.matchesPayment(order, payment)) return 'unchanged';
+    const feesUpdated = reconcileSaleFees(order, payment);
+    if (order.status === status || order.status === 'approved') return feesUpdated ? 'updated' : 'unchanged';
     stormWallet.applyStatus(state, order, status, payment.completedAt);
     return 'updated';
   }

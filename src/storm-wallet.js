@@ -1,4 +1,5 @@
 'use strict';
+const { reconcileSaleFees } = require('./sale-fees');
 
 /*
  * Cliente StorM Wallet — pagamentos Pix.
@@ -279,8 +280,9 @@ function applyPaymentEvent(state, payload, atIso) {
   if (!matchesPayment(order, data)) {
     return { ok: true, ignored: true, reason: 'payment_mismatch' };
   }
+  const feesUpdated = reconcileSaleFees(order, data);
   // Idempotência: o mesmo aviso pode chegar mais de uma vez.
-  if (order.status === status || order.status === 'approved') return { ok: true, order, duplicate: true };
+  if (order.status === status || order.status === 'approved') return { ok: true, order, duplicate: true, feesUpdated };
 
   applyStatus(state, order, status, data.completedAt || atIso);
   return { ok: true, order, duplicate: false };

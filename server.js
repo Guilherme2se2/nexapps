@@ -17,6 +17,7 @@ const express = require('express');
 
 const store = require('./src/store');
 const { publicHealth } = require('./src/public-status');
+const { reconcileSaleFees } = require('./src/sale-fees');
 const { applyBotGrant } = require('./src/bot-grant-migration');
 const api = require('./src/api');
 const discord = require('./src/discord');
@@ -159,6 +160,7 @@ webhookRouter.post('/', express.raw({ type: '*/*', limit: '256kb' }), (req, res)
 
   const state = store.getState();
   const result = stormWallet.applyPaymentEvent(state, payload);
+  if (result.feesUpdated) store.save();
   if (result.ok && result.order && !result.duplicate) {
     const order = result.order;
     state.notifications.unshift({ id: store.id('ntf'), type: order.status === 'approved' ? 'success' : 'info', title: order.status === 'approved' ? 'Pagamento aprovado' : 'Pagamento não concluído', message: `${order.productName} · R$ ${order.amount.toFixed(2)}`, read: false, at: new Date().toISOString() });
@@ -191,6 +193,7 @@ async function reconcilePendingOrders() {
         console.error('[reserva] Cobrança divergente para pedido ' + order.id);
         continue;
       }
+      if (reconcileSaleFees(order, payment)) changed = true;
       const status = stormWallet.WALLET_STATUS[String(payment && payment.status ? payment.status : '').toUpperCase()];
       if (status && status !== 'pending') {
         stormWallet.applyStatus(state, order, status, payment.completedAt);

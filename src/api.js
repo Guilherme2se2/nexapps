@@ -13,6 +13,7 @@ const store = require('./store');
 const discord = require('./discord');
 const stormWallet = require('./storm-wallet');
 const stormSync = require('./storm-sync');
+const { PLATFORM_FEE_RATE, saleFees, reconcileSaleFees } = require('./sale-fees');
 const { encryptSensitive, decryptSensitive } = require('./secret-box');
 const { deliverBotOrder } = require('./bot-delivery');
 const { notifyApprovedSale } = require('./discord-sale-notifications');
@@ -188,6 +189,7 @@ async function syncOrderStatus(order) {
   try {
     const payment = await stormWallet.getPayment(order.walletPaymentId);
     if (!payment || !stormWallet.matchesPayment(order, payment)) throw new Error('Dados da cobrança divergentes.');
+    if (reconcileSaleFees(order, payment)) store.save();
     const status = stormWallet.WALLET_STATUS[String(payment && payment.status ? payment.status : '').toUpperCase()];
     if (status && status !== 'pending') {
       stormWallet.applyStatus(store.getState(), order, status, payment.completedAt);
@@ -968,7 +970,7 @@ function createApi() {
 
     const createdAt = new Date();
     const expiresAt = new Date(createdAt.getTime() + PENDING_TTL_MS).toISOString();
-    const net = Number(payment.netAmount) > 0 ? money(payment.netAmount) : money(amount * 0.99);
+    const fees = saleFees(amount, payment.netAmount);
 
     let customer = buyer?.provider === 'discord'
       ? s.customers.find(c => String(c.discord || '') === String(buyer.id))
@@ -985,7 +987,7 @@ function createApi() {
       id: orderId, customerId: customer.id, customerName: customer.name, customerEmail: email,
       productId: product.id, productName: product.name, amount, subtotal, discount,
       couponCode: coupon ? coupon.code : null,
-      fee: money(amount - net), net,
+      ...fees, platformFeeRate: PLATFORM_FEE_RATE,
       method: 'PIX', methodLabel: 'Pix', brand: null, status: 'pending', createdAt: createdAt.toISOString(),
       walletPaymentId: payment.id, paidAt: null, lastSyncAt: null, cardBrand: null, installments: 1,
       botPlan: product.kind === 'bot-plan', ownerDiscordId: sellerBot ? sellerBot.ownerDiscordId : (product.kind === 'bot-plan' ? buyer.id : null),

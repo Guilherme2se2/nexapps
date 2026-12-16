@@ -266,7 +266,7 @@
         h('label', { text: 'Forma de pagamento' }),
         h('div', { class: 'ck-methods' },
           h('label', { class: 'ck-method on' }, h('input', { type: 'radio', name: 'ckMethod', value: 'PIX', checked: true }),
-            h('span', { class: 'ck-method-body' }, h('b', { text: 'Pix' }), h('small', { text: 'Instantâneo · 0,99%' }))),
+            h('span', { class: 'ck-method-body' }, h('b', { text: 'Pix' }), h('small', { text: 'Pagamento instantâneo' }))),
           h('label', { class: 'ck-method is-off' }, h('input', { type: 'radio', name: 'ckMethod', value: 'CREDIT_CARD', disabled: true }),
             h('span', { class: 'ck-method-body' }, h('b', { text: 'Cartão de crédito' }), h('small', { text: 'Indisponível neste checkout' }))),
           h('label', { class: 'ck-method is-off' }, h('input', { type: 'radio', name: 'ckMethod', value: 'BOLETO', disabled: true }),
