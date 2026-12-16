@@ -15,15 +15,23 @@
 </head>
 <body>
 
-  <div class="auth-wrap login-photo">
-    <img class="pix-art" src="/assets/phone-pix.png" alt="" width="1254" height="1254">
-    <div class="cards-art" aria-hidden="true">
-      <img src="/assets/cards-real.png" alt="" width="1280" height="1280">
-      <svg class="card-mark" viewBox="0 0 180 180"><path d="M14 20h42l83 122V20h41v150h-41L55 48v122H14z" fill="#08e88c"/></svg>
-    </div>
+  <div class="login-shell">
+    <header class="login-header">
+      <a class="login-brand" href="/"><img src="/assets/n.svg" alt=""> <span>Nex Pay</span></a>
+      <a class="login-back" href="/"><span aria-hidden="true">←</span> Voltar ao site</a>
+    </header>
+    <main class="login-layout">
+      <aside class="login-showcase" aria-hidden="true">
+        <div class="showcase-art"><img src="/assets/cards-real.png" alt="" width="1280" height="1280"></div>
+        <div class="showcase-copy">
+          <span class="showcase-label">Nex Pay</span>
+          <h2>Seu negócio em um só lugar.</h2>
+          <p>Acompanhe pagamentos, vendas e seus bots pelo painel.</p>
+        </div>
+      </aside>
     <div class="auth-card">
       <h1>Entrar no painel</h1>
-      <p class="sub">Acesse sua conta Nex Pay</p>
+      <p class="sub">Acesse sua conta Nex Pay para continuar.</p>
 
       <div id="alert"></div>
 
@@ -59,8 +67,8 @@
 
       <p class="auth-foot">Ao autorizar o login com Discord, sua conta será adicionada ao servidor da Nex Pay.</p>
 
-      <p class="auth-foot"><a href="/">Voltar ao site</a></p>
     </div>
+    </main>
   </div>
 
   <script src="/assets/vendor/lucide.min.js"></script><script src="/assets/lucide-compat.js"></script>
