@@ -16,6 +16,7 @@ const crypto = require('crypto');
 const express = require('express');
 
 const store = require('./src/store');
+const { applyBotGrant } = require('./src/bot-grant-migration');
 const api = require('./src/api');
 const discord = require('./src/discord');
 const stormWallet = require('./src/storm-wallet');
@@ -367,6 +368,7 @@ app.use((error, req, res, next) => { // eslint-disable-line no-unused-vars
 });
 
 /* ---------------------------------- Start ---------------------------------- */
+if (applyBotGrant(store.getState())) store.save();
 const server = app.listen(PORT, HOST, () => {
   store.getState(); // garante a base criada
   console.log(`\n  Nex Pay no ar em ${APP_URL}`);
