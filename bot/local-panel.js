@@ -5,7 +5,7 @@ const { encryptSensitive } = require('../src/secret-box');
 const { sendDiscordLog } = require('../src/discord-logs');
 const discord = require('../src/discord');
 
-function createLocalPanel({ instance, store, reply, callback, editOriginal, v2, container, text, row, button, token }) {
+function createLocalPanel({ instance, store, reply, callback, editOriginal, v2, container, text, row, button, token, canManage }) {
   const input = (id, label, value = '', max = 100, required = true) => row({
     type: 4, custom_id: id, label, style: 1, max_length: max, required,
     ...(value ? { value: String(value).slice(0, max) } : {})
@@ -37,9 +37,12 @@ function createLocalPanel({ instance, store, reply, callback, editOriginal, v2, 
       description: (notice ? notice + '\n\n' : '') + 'Escolha os canais abaixo. Os logs serão enviados por embed.' }], components: selectors };
   }
   async function handle(i, id) {
-    if (String(i.member?.user?.id || i.user?.id || '') !== String(instance.ownerDiscordId))
+    const action = id.split(':')[2];
+    const instanceOwner = String(i.member?.user?.id || i.user?.id || '') === String(instance.ownerDiscordId);
+    const delegated = canManage?.(i) && ['stock', 'logs', 'logconfig', 'logchannel', 'logsave', 'coupons', 'couponnew', 'couponsave', 'coupontoggle'].includes(action);
+    if (!instanceOwner && !delegated)
       return callback(i, token, 4, { content: 'Acesso exclusivo do proprietário.', flags: 64 });
-    const [, , action, target] = id.split(':');
+    const target = id.split(':')[3];
     const fields = Object.fromEntries((i.data?.components || []).flatMap(r => r.components || []).map(c => [c.custom_id, String(c.value || '').trim()]));
     const pix = (store.getState().customerPixKeys || []).find(p => String(p.ownerDiscordId) === String(instance.ownerDiscordId));
     if (action === 'logconfig') {

@@ -3,8 +3,8 @@
 const crypto = require('crypto');
 const panels = require('../src/discord-sales-panels');
 
-function createPanelCommands({ instance, token, store, callback, reply, v2, container, text, row, button, editOriginal }) {
-  const owner = i => String(i.member?.user?.id || i.user?.id || '') === String(instance.ownerDiscordId);
+function createPanelCommands({ instance, token, store, callback, reply, v2, container, text, row, button, editOriginal, canManage }) {
+  const owner = canManage || (i => String(i.member?.user?.id || i.user?.id || '') === String(instance.ownerDiscordId));
   const denied = i => reply(i, v2(container(text('🔒 Apenas o proprietário pode gerenciar painéis.'))));
   const input = (id, label, value, style = 1, max_length = 100, required = false) => ({
     type: 1, components: [{ type: 4, custom_id: id, label, style, max_length, required, ...(value ? { value: String(value).slice(0, max_length) } : {}) }]

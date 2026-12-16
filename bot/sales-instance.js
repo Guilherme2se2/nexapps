@@ -338,12 +338,20 @@ function createSalesInstance({ instance, token, discord, store, createCheckout, 
       components, flags: type === 4 ? FLAGS_EPHEMERAL : 0
     });
   };
-  const panelCommands = createPanelCommands({ instance, token, store, callback: interactionCallback,
+  const guildAccess = require('./guild-access').createGuildAccess(instance, discord, token);
+  const productOwner = guildAccess.canManage;
+  const isInstanceOwner = i => userIdOf(i) === String(instance.ownerDiscordId);
+  const panelCommands = createPanelCommands({ instance, token, store, canManage: productOwner, callback: interactionCallback,
     reply: (i, data, type) => productReply(i, { ...data, hideNavigation: true }, type), v2, container, text, row, button, editOriginal });
-  const localPanel = require('./local-panel').createLocalPanel({ instance, store, token, callback: interactionCallback, editOriginal,
+  const localPanel = require('./local-panel').createLocalPanel({ instance, store, token, canManage: productOwner, callback: interactionCallback, editOriginal,
     reply: (i, data, type) => productReply(i, data, type), v2, container, text, row, button });
-  const productOwner = (interaction) => userIdOf(interaction) === String(instance.ownerDiscordId);
   const productDenied = (interaction) => productReply(interaction, v2(container(text('🔒 Apenas o proprietário pode gerenciar produtos.'))));
+  const openManagement = i => isInstanceOwner(i) ? openCentral(i, token, instance) : productReply(i, v2(container(
+    text('# Central do servidor'),
+    text('Gerencie os produtos, painéis e atendimentos deste servidor.'),
+    row(button('nexpay:hub:setproduto', 'Produtos', '🛒', 3), button('nexpay:hub:criarpainel', 'Criar painel', '➕', 1), button('nexpay:hub:setpainel', 'Painéis', '🎛️', 1)),
+    row(button('nexpay:hub:tickets', 'Tickets', '🎫', 1), button('nexpay:hub:cupom', 'Cupons', '🏷️', 1), button('nexpay:hub:logs', 'Logs', '📜', 1))
+  )));
   const centralSettingsForm = () => {
     const s = instance.settings || {};
     const field = (id, label, value, max, required = false) => row({ type: 4, custom_id: id, label, style: 1, max_length: max, required, ...(value ? { value: String(value).slice(0, max) } : {}) });
@@ -1216,7 +1224,7 @@ function createSalesInstance({ instance, token, discord, store, createCheckout, 
         return interactionCallback(interaction, token, 4, { content: '✅ Configurações de tickets salvas.', flags: FLAGS_EPHEMERAL });
       }
       if (interaction.type === 5 && interaction.data?.custom_id === 'nexpay:hub:settings') {
-        if (!productOwner(interaction)) return productDenied(interaction);
+        if (!isInstanceOwner(interaction)) return productDenied(interaction);
         const fields = Object.fromEntries((interaction.data.components || []).flatMap(r => r.components || []).map(c => [c.custom_id, String(c.value || '').trim()]));
         if (!fields.displayName || ['guildId', 'ticketCategoryId', 'supportRoleId'].some(k => fields[k] && !/^\d{17,20}$/.test(fields[k]))) {
           return productReply(interaction, v2(container(text('⚠️ Informe um nome e IDs válidos do Discord. Abra /painel para tentar novamente.'))));
@@ -1243,11 +1251,11 @@ function createSalesInstance({ instance, token, discord, store, createCheckout, 
         if (command === 'produto') return productOwner(interaction) ? productReply(interaction, productList()) : productDenied(interaction);
         if (command === 'ajuda') return interactionCallback(interaction, token, 4, { ...helpMessage(instance), flags: FLAGS_COMPONENTS_V2 | FLAGS_EPHEMERAL });
         if (command === 'painel') {
-          if (userIdOf(interaction) !== String(instance.ownerDiscordId)) {
+          if (!productOwner(interaction)) {
             return interactionCallback(interaction, token, 4, { ...v2(container(text('🔒 O painel desta instância só pode ser aberto pela conta proprietária.'))), flags: FLAGS_COMPONENTS_V2 | FLAGS_EPHEMERAL });
           }
           try {
-            return await openCentral(interaction, token, instance);
+            return await openManagement(interaction);
           } catch (error) {
             if (interaction.acknowledged || error.code === 10062 || error.code === 40060) throw error;
             console.error(`[central:${instance.id}] ${error.message}`);
@@ -1264,7 +1272,7 @@ function createSalesInstance({ instance, token, discord, store, createCheckout, 
           logs: ['activity', '📜 Logs', 'Consulte eventos de vendas, tickets e alterações da instância.']
         };
         if (panelPages[command]) {
-          if (userIdOf(interaction) !== String(instance.ownerDiscordId)) {
+          if (!isInstanceOwner(interaction) && !(productOwner(interaction) && ['estoque', 'cupom'].includes(command))) {
             return interactionCallback(interaction, token, 4, { ...v2(container(text('🔒 Esta área é exclusiva do proprietário desta instância.'))), flags: FLAGS_COMPONENTS_V2 | FLAGS_EPHEMERAL });
           }
           const [page, label, description] = panelPages[command];
@@ -1357,8 +1365,10 @@ function createSalesInstance({ instance, token, discord, store, createCheckout, 
         }
         if (customId.startsWith('nexpay:hub:')) {
           if (!productOwner(interaction)) return productDenied(interaction);
+          if (!isInstanceOwner(interaction) && !['home', 'setproduto', 'criarpainel', 'setpainel', 'tickets', 'createticket', 'ticketlist', 'ticketconfig', 'cupom', 'logs', 'estoque'].includes(customId.slice('nexpay:hub:'.length)))
+            return productDenied(interaction);
           if (customId === 'nexpay:hub:home') {
-            try { return await openCentral(interaction, token, instance); }
+            try { return await openManagement(interaction); }
             catch (error) {
               if (interaction.acknowledged || error.code === 10062 || error.code === 40060) throw error;
               console.error(`[central:${instance.id}] ${error.message}`);
@@ -1451,6 +1461,7 @@ function createSalesInstance({ instance, token, discord, store, createCheckout, 
         instance.settings.guildId = String(guilds[0].id);
         store.save();
       }
+      void guildAccess.refresh();
       for (const ticket of store.getState().tickets || []) {
         if (ticket.botInstanceId === instance.id && ticket.status === 'closing') scheduleTicketClose(ticket);
         if (ticket.botInstanceId === instance.id && ticket.channelDeletePending) void deleteClosedTicketChannel(ticket);
