@@ -253,7 +253,8 @@ function ticketClosedDm(instance, ticket) {
 }
 
 async function syncCommands(token, applicationId, guildId) {
-  const base = `/applications/${applicationId}${/^\d{17,20}$/.test(String(guildId || '')) ? `/guilds/${guildId}` : ''}/commands`;
+  if (!/^\d{17,20}$/.test(String(guildId || ''))) return;
+  const base = `/applications/${applicationId}/guilds/${guildId}/commands`;
   const commands = [
     { name: 'ticket', description: '🎫 Abrir um atendimento privado' },
     { name: 'painel', description: '⚙️ Abrir a dashboard desta instância' },
@@ -1444,6 +1445,12 @@ function createSalesInstance({ instance, token, discord, store, createCheckout, 
     },
     activityName: instance.settings?.displayName || '🛍️ Vendas pelo Discord',
     onReady: async (ready) => {
+      instance.settings ||= {};
+      const guilds = (ready.guilds || []).filter(g => /^\d{17,20}$/.test(String(g.id || '')));
+      if (!instance.settings.guildId && guilds.length === 1) {
+        instance.settings.guildId = String(guilds[0].id);
+        store.save();
+      }
       for (const ticket of store.getState().tickets || []) {
         if (ticket.botInstanceId === instance.id && ticket.status === 'closing') scheduleTicketClose(ticket);
         if (ticket.botInstanceId === instance.id && ticket.channelDeletePending) void deleteClosedTicketChannel(ticket);
@@ -1460,6 +1467,14 @@ function createSalesInstance({ instance, token, discord, store, createCheckout, 
       if (typeof onReady === 'function') onReady(ready);
     },
     onInteraction: (interaction) => {
+      const allowedGuild = String(instance.settings?.guildId || '');
+      if (!/^\d{17,20}$/.test(allowedGuild) || String(interaction.guild_id || '') !== allowedGuild) {
+        void interactionCallback(interaction, token, 4, {
+          content: 'Este bot funciona somente no servidor configurado pelo proprietário.',
+          flags: FLAGS_EPHEMERAL
+        }).catch(() => {});
+        return;
+      }
       void handleInteraction(interaction).catch(async error => {
         if (error.code === 10062 || error.code === 40060) {
           console.warn(`[interacao:${instance.id}] Interação expirada ou já respondida.`);

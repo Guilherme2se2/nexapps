@@ -42,12 +42,15 @@ test('carrinho privado, Pix e vínculo da venda', async () => {
       handlers.onInteraction({ id: 'i', token: 't', application_id: app, guild_id: guild, user: { id: buyer }, ...interaction });
       await new Promise(resolve => setTimeout(resolve, 25));
     };
+    await run({ guild_id: '999999999999999999', type: 3, data: { custom_id: 'nexpay:ps:buy:p' } });
+    assert.equal(apiCalls.length, 0, 'outros servidores não executam ações');
+    assert.ok(calls.some(c => typeof c.options.body === 'string' && c.options.body.includes('somente no servidor')));
     await run({ type: 3, data: { custom_id: 'nexpay:ps:buy:p' } });
     assert.equal(apiCalls[0].body.permission_overwrites[0].id, guild);
     assert.ok(apiCalls[0].body.permission_overwrites[0].deny);
     assert.ok(apiCalls[0].body.permission_overwrites.some(p => p.id === buyer));
     const firstClick = calls.length;
-    await run({ type: 3, channel_id: undefined, guild_id: undefined, message: { id: '666666666666666666' },
+    await run({ type: 3, channel_id: undefined, message: { id: '666666666666666666' },
       data: { custom_id: 'nexpay:ps:pay:p:1' } });
     assert.ok(calls.slice(firstClick).some(c => typeof c.options.body === 'string' && JSON.parse(c.options.body).type === 9),
       'primeiro clique identifica o carrinho pela mensagem');
@@ -60,7 +63,7 @@ test('carrinho privado, Pix e vínculo da venda', async () => {
     await run(form);
     assert.ok(calls.some(c => typeof c.options.body === 'string' && c.options.body.includes('StorM recusou a cobrança')));
     checkout = null;
-    await run({ ...form, channel_id: undefined, channel: { id: channel }, guild_id: undefined });
+    await run({ ...form, channel_id: undefined, channel: { id: channel } });
     assert.equal(checkout?.buyerInfo.id, buyer, 'modal com channel.id mantém o vínculo do carrinho');
     rejectWithoutPayer = false;
     await run(form);

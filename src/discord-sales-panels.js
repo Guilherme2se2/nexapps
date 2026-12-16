@@ -60,7 +60,7 @@ function render(bot, kind, targetId, page = 0) {
 function hash(payload) { return crypto.createHash('sha256').update(JSON.stringify(payload)).digest('hex'); }
 async function publish(bot, token, kind, targetId, guildId, channelId) {
   if (bot.subscriptionStatus !== 'active' || Date.parse(bot.expiresAt) <= Date.now()) throw new Error('A assinatura do bot está inativa.');
-  if (!/^\d{17,20}$/.test(String(guildId)) || !/^\d{17,20}$/.test(String(channelId)) || (bot.settings?.guildId && String(bot.settings.guildId) !== String(guildId))) throw new Error('Informe um servidor permitido e um canal válido.');
+    if (!/^\d{17,20}$/.test(String(guildId)) || !/^\d{17,20}$/.test(String(channelId)) || !bot.settings?.guildId || String(bot.settings.guildId) !== String(guildId)) throw new Error('Configure o servidor do bot antes de publicar.');
   const channel = await discord.apiRequest(token, 'GET', `/channels/${channelId}`);
   if (channel.guild_id !== String(guildId) || ![0, 5].includes(channel.type)) throw new Error('O canal deve ser de texto no servidor configurado.');
   const target = kind === 'product' ? (bot.products || []).find((p) => p.id === targetId) : (bot.salesPanels || []).find((p) => p.id === targetId);
@@ -78,6 +78,7 @@ async function sync(bot, token, save) {
   syncing.add(bot.id);
   try {
     for (const pub of bot.salesPublications || []) {
+      if (!bot.settings?.guildId || String(pub.guildId) !== String(bot.settings.guildId)) continue;
       if (Date.parse(pub.retryAt || '') > Date.now()) continue;
       const payload = { ...render(bot, pub.kind, pub.targetId), allowed_mentions: { parse: [] } };
       const next = hash(payload);
