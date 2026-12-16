@@ -10,6 +10,7 @@
 
 const crypto = require('crypto');
 const REST = 'https://discord.com/api/v10';
+const { discordFetch } = require('./discord-http');
 
 const SCOPES = ['identify', 'email', 'guilds.join'];
 
@@ -116,14 +117,14 @@ async function sendChannelMessage(channelId, content) {
 /** Envia mensagem privada para uma conta Discord usando o token de uma instância. */
 async function sendDirectMessage(token, userId, content) {
   if (!token || !/^\d{17,20}$/.test(String(userId || ''))) throw new Error('Token do bot ou Discord ID do comprador indisponível.');
-  const channelResponse = await fetch(`${REST}/users/@me/channels`, {
+  const channelResponse = await discordFetch(`${REST}/users/@me/channels`, {
     method: 'POST', headers: { Authorization: `Bot ${token}`, 'Content-Type': 'application/json' },
     body: JSON.stringify({ recipient_id: String(userId) }), signal: AbortSignal.timeout(12000)
   });
   const channel = await channelResponse.json().catch(() => ({}));
   if (!channelResponse.ok || !channel.id) throw new Error(channel.message || `Discord recusou a conversa privada (HTTP ${channelResponse.status}).`);
   const messageBody = typeof content === 'string' ? { content: String(content || '').slice(0, 2000) } : content;
-  const messageResponse = await fetch(`${REST}/channels/${encodeURIComponent(channel.id)}/messages`, {
+  const messageResponse = await discordFetch(`${REST}/channels/${encodeURIComponent(channel.id)}/messages`, {
     method: 'POST', headers: { Authorization: `Bot ${token}`, 'Content-Type': 'application/json' },
     body: JSON.stringify(require('./discord-emoji').serialize(token, messageBody)), signal: AbortSignal.timeout(12000)
   });
@@ -137,7 +138,7 @@ async function sendDirectMessage(token, userId, content) {
 /** Concede um cargo com a API oficial; requer Manage Roles e hierarquia compatível. */
 async function addGuildRole(token, guildId, userId, roleId) {
   if (!token || !/^\d{17,20}$/.test(String(guildId || '')) || !/^\d{17,20}$/.test(String(userId || '')) || !/^\d{17,20}$/.test(String(roleId || ''))) throw new Error('Servidor, comprador ou cargo Discord inválido.');
-  const response = await fetch(`${REST}/guilds/${guildId}/members/${userId}/roles/${roleId}`, {
+  const response = await discordFetch(`${REST}/guilds/${guildId}/members/${userId}/roles/${roleId}`, {
     method: 'PUT', headers: { Authorization: `Bot ${token}` }, signal: AbortSignal.timeout(12000)
   });
   if (!response.ok) {
@@ -159,7 +160,7 @@ async function apiRequest(token, method, route, body, files = []) {
     requestBody.append('payload_json', JSON.stringify(serialized || {}));
     files.forEach((file, index) => requestBody.append(`files[${index}]`, new Blob([file.data], { type: file.contentType || 'application/octet-stream' }), file.filename));
   }
-  const response = await fetch(`${REST}${route}`, {
+  const response = await discordFetch(`${REST}${route}`, {
     method,
     headers: { Authorization: `Bot ${token}`, ...(body && !files.length ? { 'Content-Type': 'application/json' } : {}) },
     body: requestBody,
@@ -179,6 +180,8 @@ function createBot({ onReady, onInteraction, onMemberAdd, memberEvents = false, 
   const configured = instanceToken ? Boolean(token) : botConfigured();
   let ws = null;
   let heartbeat = null;
+  let reconnectTimer = null;
+  let heartbeatPending = false;
   let seq = null;
   let stopped = false;
   let attempts = 0;
@@ -199,15 +202,22 @@ function createBot({ onReady, onInteraction, onMemberAdd, memberEvents = false, 
 
   function startHeartbeat(interval) {
     clearInterval(heartbeat);
-    heartbeat = setInterval(() => send(1, seq), interval);
+    heartbeatPending = false;
+    heartbeat = setInterval(() => {
+      if (heartbeatPending) {
+        status.error = 'Gateway do Discord deixou de confirmar o heartbeat.';
+        if (ws) ws.terminate();
+        return;
+      }
+      heartbeatPending = true;
+      send(1, seq);
+    }, interval);
   }
 
   function connect() {
     if (stopped || !configured) return;
     const { WebSocket } = require('ws');
     ws = new WebSocket('wss://gateway.discord.gg/?v=10&encoding=json');
-
-    ws.on('open', () => { attempts = 0; });
 
     ws.on('message', (raw) => {
       let msg;
@@ -221,13 +231,15 @@ function createBot({ onReady, onInteraction, onMemberAdd, memberEvents = false, 
           properties: { os: process.platform, browser: 'Nex Pay', device: 'Nex Pay' }
         });
       } else if (msg.op === 11) {
-        // heartbeat ack
+        heartbeatPending = false;
       } else if (msg.op === 1) {
+        heartbeatPending = true;
         send(1, seq);
       } else if (msg.op === 7 || msg.op === 9) {
         seq = null;
         ws.close(4000, 'Reconnect requested');
       } else if (msg.op === 0 && msg.t === 'READY') {
+        attempts = 0;
         status.connected = true;
         status.error = null;
         status.tag = `${msg.d.user.username}${msg.d.user.discriminator && msg.d.user.discriminator !== '0' ? `#${msg.d.user.discriminator}` : ''}`;
@@ -235,16 +247,16 @@ function createBot({ onReady, onInteraction, onMemberAdd, memberEvents = false, 
         status.startedAt = new Date().toISOString();
         console.log(`[bot] Conectado como ${status.tag} (${status.guilds} servidor(es)).`);
         setPresence();
-        if (typeof onReady === 'function') onReady(msg.d);
+        if (typeof onReady === 'function') Promise.resolve().then(() => onReady(msg.d)).catch(error => console.error('[bot] Falha ao inicializar: ' + error.message));
       } else if (msg.op === 0 && msg.t === 'GUILD_MEMBER_ADD' && memberEvents && typeof onMemberAdd === 'function') {
-        onMemberAdd(msg.d);
+        Promise.resolve().then(() => onMemberAdd(msg.d)).catch(error => console.error('[bot] Falha no evento de membro: ' + error.message));
       } else if (msg.op === 0 && msg.t === 'INTERACTION_CREATE' && typeof onInteraction === 'function') {
         if (msg.d?.id) {
           if (handledInteractions.has(msg.d.id)) return;
           handledInteractions.add(msg.d.id);
           if (handledInteractions.size > 10000) handledInteractions.delete(handledInteractions.values().next().value);
         }
-        onInteraction(msg.d);
+        Promise.resolve().then(() => onInteraction(msg.d)).catch(error => console.error('[bot] Falha na interação: ' + error.message));
       }
     });
 
@@ -260,7 +272,8 @@ function createBot({ onReady, onInteraction, onMemberAdd, memberEvents = false, 
       attempts += 1;
       const delay = Math.min(1000 * 2 ** Math.min(attempts, 5), 30000);
       console.warn(`[bot] Conexão encerrada (código ${code}). Reconectando em ${delay / 1000}s.`);
-      setTimeout(connect, delay);
+      clearTimeout(reconnectTimer);
+      reconnectTimer = setTimeout(connect, delay);
     });
 
     ws.on('error', (error) => {
@@ -278,7 +291,7 @@ function createBot({ onReady, onInteraction, onMemberAdd, memberEvents = false, 
       }
       connect();
     },
-    stop() { stopped = true; clearInterval(heartbeat); if (ws) ws.close(); },
+    stop() { stopped = true; status.connected = false; clearInterval(heartbeat); clearTimeout(reconnectTimer); if (ws) ws.close(); },
     status: () => ({ ...status, configured })
   };
 }

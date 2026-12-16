@@ -14,8 +14,12 @@ function recoveryMessage(record, daily = false) {
 
 async function processCartRecovery({ state, save, discord, getBotToken, now = Date.now() }) {
   state.cartRecoveries ||= [];
+  const tokenFor = bot => {
+    try { return getBotToken(bot.id, bot.ownerDiscordId); }
+    catch (error) { console.warn(`[carrinhos:${bot.id}] ${error.message}`); return null; }
+  };
   for (const bot of state.botInstances || []) {
-    const token = getBotToken(bot.id, bot.ownerDiscordId);
+    const token = tokenFor(bot);
     if (!token || bot.subscriptionStatus !== 'active' || Date.parse(bot.expiresAt) <= now) continue;
     for (const [key, cart] of Object.entries(bot.salesCarts || {})) {
       if (!cart?.channelId || !cart.buyerId || !cart.guildId || cart.orderId || cart.checkoutStartedAt || cart.closing) continue;
@@ -48,7 +52,7 @@ async function processCartRecovery({ state, save, discord, getBotToken, now = Da
     if (record.status === 'offered' && record.offerSentAt) continue;
     if (record.status === 'active' && Date.parse(record.nextSendAt || '') > now) continue;
     if (Date.parse(record.retryAt || '') > now) continue;
-    const token = getBotToken(bot.id, bot.ownerDiscordId);
+    const token = tokenFor(bot);
     if (!token) continue;
     try {
       await discord.sendDirectMessage(token, record.buyerId, recoveryMessage(record, Boolean(record.offerSentAt)));

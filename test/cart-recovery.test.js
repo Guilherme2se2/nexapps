@@ -38,3 +38,18 @@ test('respeita a interrupção dos lembretes', async () => {
   await processCartRecovery({ state, save() {}, getBotToken: () => 'token', discord: { sendDirectMessage() { throw Error('não deveria enviar'); } } });
   assert.equal(state.cartRecoveries[0].status, 'stopped');
 });
+
+test('credencial inválida de uma instância não bloqueia outras', async () => {
+  const now = Date.now();
+  const makeBot = id => ({ id, ownerDiscordId: id, subscriptionStatus: 'active', expiresAt: new Date(now + DAY).toISOString(),
+    products: [{ id: 'p', name: 'Produto' }], salesCarts: {
+      cart: { channelId: id, guildId: '123456789012345678', buyerId: '123456789012345678', productId: 'p', createdAt: new Date(now - CART_TTL).toISOString() }
+    } });
+  const state = { botInstances: [makeBot('invalid'), makeBot('valid')], orders: [] };
+  const calls = [];
+  await processCartRecovery({ state, now, save() {}, getBotToken(id) { if (id === 'invalid') throw Error('Credencial inválida'); return 'token'; },
+    discord: { async apiRequest(_token, _method, route) { calls.push(route); }, async sendDirectMessage() {} } });
+  assert.ok(state.botInstances[0].salesCarts.cart);
+  assert.equal(state.botInstances[1].salesCarts.cart, undefined);
+  assert.deepEqual(calls, ['/channels/valid']);
+});

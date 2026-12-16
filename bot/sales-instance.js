@@ -10,6 +10,7 @@ const { createPanelCommands } = require('./panel-commands');
 const customEmoji = require('../src/discord-emoji');
 const stormWallet = require('../src/storm-wallet');
 const { sendDiscordLog } = require('../src/discord-logs');
+const { discordFetch } = require('../src/discord-http');
 const DISCORD_API = 'https://discord.com/api/v10';
 const FLAGS_COMPONENTS_V2 = 1 << 15;
 const FLAGS_EPHEMERAL = 1 << 6;
@@ -36,19 +37,14 @@ const container = (...components) => ({ type: 17, accent_color: 0x20d990, compon
 const button = (customId, label, emoji, style = 2) => ({ type: 2, custom_id: customId, label, emoji: { name: emoji }, style });
 const linkButton = (url, label, emoji) => ({ type: 2, style: 5, url, label, emoji: { name: emoji } });
 
-async function discordRequest(token, method, route, body, attempt = 0) {
-  const response = await fetch(`${DISCORD_API}${route}`, {
+async function discordRequest(token, method, route, body) {
+  const response = await discordFetch(`${DISCORD_API}${route}`, {
     method,
     headers: { Authorization: `Bot ${token}`, ...(body ? { 'Content-Type': 'application/json' } : {}) },
     body: body ? JSON.stringify(route.includes('/commands') ? body : customEmoji.serialize(token, body)) : undefined,
     signal: AbortSignal.timeout(12000)
   });
   const payload = await response.json().catch(() => ({}));
-  if (response.status === 429 && route.includes('/commands') && attempt < 5) {
-    const delay = Math.min(60000, Math.max(1000, Number(payload.retry_after || 1) * 1000));
-    await new Promise(resolve => setTimeout(resolve, delay));
-    return discordRequest(token, method, route, body, attempt + 1);
-  }
   if (!response.ok) {
     const error = new Error(`Discord HTTP ${response.status}: ${payload.message || 'Erro'} ${JSON.stringify(payload.errors || {}).slice(0, 1500)}`);
     error.code = payload.code; error.status = response.status; throw error;
