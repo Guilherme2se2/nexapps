@@ -60,15 +60,30 @@
       body: body ? JSON.stringify(body) : undefined,
       credentials: 'same-origin'
     }).then(function (res) {
-      return res.json().catch(function () { return {}; }).then(function (data) {
-        if (!res.ok) {
-          var err = new Error(data.error || 'Não foi possível concluir a operação.');
+      return res.json().catch(function () { return null; }).then(function (data) {
+        if (!res.ok || !data || typeof data !== 'object') {
+          var messages = {
+            401: 'Sua sessão expirou. Entre com Discord novamente.',
+            403: 'A solicitação foi recusada. Atualize a página e entre novamente.',
+            429: 'Muitas tentativas. Aguarde um momento antes de tentar novamente.',
+            502: 'O serviço de pagamentos não respondeu corretamente.',
+            503: 'O serviço está temporariamente indisponível.',
+            504: 'O serviço de pagamentos demorou para responder.'
+          };
+          var message = data && typeof data.error === 'string' ? data.error :
+            (messages[res.status] || 'O servidor retornou uma resposta inesperada.');
+          var err = new Error(message + ' (HTTP ' + res.status + ')');
           err.status = res.status;
           err.data = data;
           throw err;
         }
         return data;
       });
+    }).catch(function (err) {
+      if (err instanceof TypeError) {
+        throw new Error('Não foi possível conectar ao servidor. Verifique sua conexão antes de tentar novamente.');
+      }
+      throw err;
     });
   }
 
@@ -308,6 +323,10 @@
     }).catch(function (err) {
       submitBtn.disabled = false;
       submitBtn.querySelector('span').textContent = original;
+      if (err.status === 401 && state.product && state.product.kind === 'bot-plan') {
+        window.location.assign('/auth/discord?return=' + encodeURIComponent(window.location.pathname + window.location.search));
+        return;
+      }
       if (/cupom/i.test(err.message)) { state.coupon = null; renderSummary(); renderForm(); return; }
       showError(err.message);
     });
