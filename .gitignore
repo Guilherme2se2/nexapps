@@ -1,0 +1,44 @@
+# Dependencies and generated output
+node_modules/
+dist/
+build/
+coverage/
+.cache/
+__pycache__/
+*.py[cod]
+*.tsbuildinfo
+
+# Environment and credentials
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.keystore
+credentials*.json
+secrets*.json
+service-account*.json
+
+# Runtime data, logs, backups and deployment archives
+data/
+deploy/
+*.log
+*.sqlite
+*.sqlite3
+*.db
+*.bak
+*.backup
+*.zip
+*.tar
+*.tar.gz
+*.7z
+
+# Editors and operating systems
+.screenshots/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+Desktop.ini

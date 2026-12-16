@@ -1,0 +1,8 @@
+node_modules/
+.git/
+.screenshots/
+*.log
+data/
+deploy/
+test/
+bot 2/

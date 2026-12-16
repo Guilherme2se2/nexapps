@@ -1,0 +1,27 @@
+{
+  "name": "purincash",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Nex Pay — plataforma de pagamentos (processadora) com dashboard SaaS, login Discord, bot, webhook de saques e integração de Pix via StorM Wallet.",
+  "type": "commonjs",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "dependencies": {
+    "dotenv": "^16.6.1",
+    "express": "^5.1.0",
+    "lucide": "1.93.0",
+    "qrcode": "1.5.4",
+    "ws": "^8.23.0"
+  },
+  "devDependencies": {
+    "@resvg/resvg-js": "^2.6.2",
+    "lucide-static": "^1.93.0"
+  }
+}

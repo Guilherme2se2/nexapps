@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 640" font-family="Arial, sans-serif" fill="#f6fffb">
+<defs>
+  <linearGradient id="rim" x2=".8" y2=".35">
+    <stop stop-color="#303934"/><stop offset=".14" stop-color="#bbc5be"/><stop offset=".27" stop-color="#343937"/><stop offset=".68" stop-color="#161d19"/><stop offset=".9" stop-color="#808a86"/><stop offset="1" stop-color="#333b38"/>
+  </linearGradient>
+  <radialGradient id="wall" cx=".15" cy="0" r=".9">
+    <stop stop-color="#19634d"/><stop offset=".55" stop-color="#082920"/><stop offset="1" stop-color="#030806"/>
+  </radialGradient>
+  <linearGradient id="glass" x2=".9" y2=".45">
+    <stop stop-color="#334a42"/><stop offset="1" stop-color="#1a2421"/>
+  </linearGradient>
+  <clipPath id="screen"><rect x="29" y="19" width="362" height="758" rx="56"/></clipPath>
+  <g id="notice">
+    <rect width="338" height="84" rx="22" fill="url(#glass)" stroke="#ffffff" stroke-opacity=".17"/>
+    <rect x="14" y="20" width="44" height="44" rx="13" fill="#061811"/>
+    <path transform="translate(17 23) scale(.59)" fill="#42f2a3" d="M8 52 14 12H26L40 35 43.5 12H56L50 52H38L24 29 20.5 52Z"/>
+    <text x="71" y="24" font-size="14" font-weight="bold">Nex Pay</text>
+    <text x="71" y="47" font-size="16" font-weight="bold">Pix recebido</text>
+  </g>
+</defs>
+<path stroke="url(#rim)" stroke-width="6" stroke-linecap="round" d="M19 125v28m0 34v54m0 20v54m382-107v90"/>
+<rect x="19" y="9" width="382" height="780" rx="66" fill="#080a09" stroke="url(#rim)" stroke-width="5"/>
+<rect x="23" y="13" width="374" height="772" rx="62" fill="none" stroke="#ffffff" stroke-opacity=".18"/>
+<g clip-path="url(#screen)">
+  <rect width="420" height="780" fill="url(#wall)"/>
+  <path d="M0 170 Q300 330 420 22" fill="none" stroke="#60fabc" stroke-opacity="0.17"/>
+  <path d="M0 179 Q300 335 420 29" fill="none" stroke="#60fabc" stroke-opacity="0.162"/>
+  <path d="M0 188 Q300 340 420 36" fill="none" stroke="#60fabc" stroke-opacity="0.15400000000000003"/>
+  <path d="M0 197 Q300 345 420 43" fill="none" stroke="#60fabc" stroke-opacity="0.14600000000000002"/>
+  <path d="M0 206 Q300 350 420 50" fill="none" stroke="#60fabc" stroke-opacity="0.138"/>
+  <path d="M0 215 Q300 355 420 57" fill="none" stroke="#60fabc" stroke-opacity="0.13"/>
+  <path d="M0 224 Q300 360 420 64" fill="none" stroke="#60fabc" stroke-opacity="0.12200000000000001"/>
+  <path d="M0 233 Q300 365 420 71" fill="none" stroke="#60fabc" stroke-opacity="0.11400000000000002"/>
+  <path d="M0 242 Q300 370 420 78" fill="none" stroke="#60fabc" stroke-opacity="0.10600000000000001"/>
+  <path d="M0 251 Q300 375 420 85" fill="none" stroke="#60fabc" stroke-opacity="0.098"/>
+  <path d="M0 260 Q300 380 420 92" fill="none" stroke="#60fabc" stroke-opacity="0.09000000000000001"/>
+  <path d="M0 269 Q300 385 420 99" fill="none" stroke="#60fabc" stroke-opacity="0.08200000000000002"/>
+  <path d="M0 278 Q300 390 420 106" fill="none" stroke="#60fabc" stroke-opacity="0.07400000000000001"/>
+  <path d="M0 287 Q300 395 420 113" fill="none" stroke="#60fabc" stroke-opacity="0.066"/>
+  <path d="M0 296 Q300 400 420 120" fill="none" stroke="#60fabc" stroke-opacity="0.05800000000000001"/>
+  <path d="M0 305 Q300 405 420 127" fill="none" stroke="#60fabc" stroke-opacity="0.05000000000000002"/>
+  <path d="M0 314 Q300 410 420 134" fill="none" stroke="#60fabc" stroke-opacity="0.04200000000000001"/>
+  <path d="M0 323 Q300 415 420 141" fill="none" stroke="#60fabc" stroke-opacity="0.034"/>
+  <path d="M0 332 Q300 420 420 148" fill="none" stroke="#60fabc" stroke-opacity="0.025999999999999995"/>
+  <path d="M0 341 Q300 425 420 155" fill="none" stroke="#60fabc" stroke-opacity="0.018000000000000016"/>
+  <rect x="164" y="32" width="92" height="27" rx="14" fill="#010403"/>
+  <circle cx="241" cy="45" r="5" fill="#0a151a"/><circle cx="242" cy="44" r="2" fill="#223240"/>
+  <g text-anchor="middle">
+    <text x="210" y="98" font-size="16" fill="#c8dfd5">Segunda-feira, 14 de dezembro</text>
+    <text x="207" y="185" font-size="96" font-weight="bold" letter-spacing="-6">19:42</text>
+  </g>
+  <g transform="translate(41 222)" opacity="1">
+    <use href="#notice"/>
+    <text x="320" y="24" text-anchor="end" font-size="13" fill="#b5c8c0">agora</text>
+    <text x="71" y="67" font-size="14" fill="#e0ebe5">R$ 850,00 na sua conta</text>
+  </g>
+  <g transform="translate(41 316)" opacity="0.85">
+    <use href="#notice"/>
+    <text x="320" y="24" text-anchor="end" font-size="13" fill="#b5c8c0">1 min</text>
+    <text x="71" y="67" font-size="14" fill="#e0ebe5">R$ 129,90 na sua conta</text>
+  </g>
+  <g transform="translate(41 410)" opacity="0.56">
+    <use href="#notice"/>
+    <text x="320" y="24" text-anchor="end" font-size="13" fill="#b5c8c0">3 min</text>
+    <text x="71" y="67" font-size="14" fill="#e0ebe5">R$ 2.460,00 na sua conta</text>
+  </g>
+</g>
+</svg>

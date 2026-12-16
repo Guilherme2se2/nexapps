@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Entrar · Nex Pay</title>
+  <meta name="description" content="Acesse o painel da Nex Pay e acompanhe seus pagamentos, taxas e saques em tempo real.">
+  <link rel="icon" type="image/svg+xml" href="/assets/n.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/tokens.css">
+  <link rel="stylesheet" href="/assets/landing.css">
+  <link rel="stylesheet" href="/assets/login.css">
+</head>
+<body>
+
+  <div class="auth-wrap login-photo">
+    <img class="pix-art" src="/assets/phone-pix.png" alt="" width="1254" height="1254">
+    <div class="cards-art" aria-hidden="true">
+      <img src="/assets/cards-real.png" alt="" width="1280" height="1280">
+      <svg class="card-mark" viewBox="0 0 180 180"><path d="M14 20h42l83 122V20h41v150h-41L55 48v122H14z" fill="#08e88c"/></svg>
+    </div>
+    <div class="auth-card">
+      <h1>Entrar no painel</h1>
+      <p class="sub">Acesse sua conta Nex Pay</p>
+
+      <div id="alert"></div>
+
+      <form id="loginForm" novalidate>
+        <div class="field">
+          <label for="email">E-mail</label>
+          <div class="login-input">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6h18v13H3z M3 7l9 7 9-7"/></svg>
+            <input class="input" type="email" id="email" required placeholder="voce@empresa.com.br" autocomplete="email">
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="senha">Senha</label>
+          <div class="login-input">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 10h14v11H5z M8 10V7a4 4 0 1 1 8 0v3 M12 14v3"/></svg>
+            <input class="input" type="password" id="senha" required placeholder="••••••••" autocomplete="current-password">
+          </div>
+        </div>
+
+        <button class="btn btn-primary btn-block" id="btnLogin" type="submit">
+          <i data-lucide="log-in"></i>
+          Entrar
+        </button>
+      </form>
+
+      <div class="divider">ou</div>
+
+      <a class="btn btn-discord btn-block" id="btnDiscord" href="/auth/discord">
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><path fill-rule="evenodd" d="M5 5l4-1 1 2h4l1-2 4 1q4 6 4 12l-5 3-2-2 2-1q-6 2-12 0l2 1-2 2-5-3Q1 11 5 5M8 10a2 2.5 0 1 0 .01 0M16 10a2 2.5 0 1 0 .01 0"/></svg>
+        Entrar com Discord
+      </a>
+
+      <p class="auth-foot"><a href="/">Voltar ao site</a></p>
+    </div>
+  </div>
+
+  <script src="/assets/vendor/lucide.min.js"></script><script src="/assets/lucide-compat.js"></script>
+  <script>
+    (function () {
+      'use strict';
+
+      var alertBox = document.getElementById('alert');
+      var form = document.getElementById('loginForm');
+      var btnLogin = document.getElementById('btnLogin');
+      var btnDiscord = document.getElementById('btnDiscord');
+
+      function showAlert(type, message) {
+        if (!alertBox) return;
+        alertBox.innerHTML = '<div class="alert alert-' + type + '">' + message + '</div>';
+      }
+
+      /* Mensagens de retorno do OAuth */
+      var authMessages = {
+        cancelled: 'Login cancelado.',
+        invalid: 'Sessão de login inválida. Tente novamente.',
+        permissions: 'Autorize todas as permissões solicitadas (identify, email, guilds.join).',
+        failed: 'Não foi possível concluir o login com o Discord.'
+      };
+      var authParam = new URLSearchParams(window.location.search).get('auth');
+      if (authParam && authMessages[authParam]) {
+        showAlert('danger', authMessages[authParam]);
+      }
+
+      /* Disponibilidade do login com Discord */
+      fetch('/api/public/config')
+        .then(function (res) { return res.ok ? res.json() : null; })
+        .then(function (config) {
+          if (config && config.oauthEnabled === false && btnDiscord) {
+            btnDiscord.style.display = 'none';
+            showAlert('info', 'O login com Discord está temporariamente indisponível.');
+          }
+        })
+        .catch(function () { /* silencioso */ });
+
+      /* Envio do formulário */
+      if (form) {
+        form.addEventListener('submit', function (event) {
+          event.preventDefault();
+
+          var email = document.getElementById('email').value;
+          var password = document.getElementById('senha').value;
+
+          if (btnLogin) {
+            btnLogin.disabled = true;
+            btnLogin.textContent = 'Entrando...';
+          }
+          alertBox.innerHTML = '';
+
+          fetch('/api/auth/login', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email: email, password: password })
+          })
+            .then(function (res) {
+              return res.json().catch(function () { return {}; }).then(function (data) {
+                return { ok: res.ok, data: data };
+              });
+            })
+            .then(function (result) {
+              if (result.ok) {
+                window.location.href = '/dashboard.html';
+                return;
+              }
+              showAlert('danger', (result.data && result.data.error) || 'Não foi possível entrar.');
+            })
+            .catch(function () {
+              showAlert('danger', 'Não foi possível entrar.');
+            })
+            .then(function () {
+              if (btnLogin) {
+                btnLogin.disabled = false;
+                btnLogin.innerHTML = '<i data-lucide="log-in"></i> Entrar';
+                if (window.lucide) window.lucide.createIcons();
+              }
+            });
+        });
+      }
+
+      if (window.lucide && typeof window.lucide.createIcons === 'function') {
+        window.lucide.createIcons();
+      }
+    })();
+  </script>
+</body>
+</html>
+
