@@ -25,7 +25,7 @@
   }
   const money = n => Number(n || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
   const stock = p => p.stockMode !== 'finite' ? 'Ilimitado' : (p.stockItems || []).filter(x => x.status === 'available').length;
-  const dialog = el('dialog', null, { class: 'editor' });
+  const dialog = el('dialog', null, { class: 'editor salesEditor' });
   document.body.append(dialog);
   function showDialog(content) {
     dialog.replaceChildren(content);
@@ -101,27 +101,48 @@
     const individual = document.querySelector('#individualPublications');
     individual.replaceChildren(el('h3', 'Publicações individuais'));
     const select = el('select', null, { class: 'control' });
+    select.append(el('option', products.length ? 'Selecione um produto' : 'Nenhum produto disponível', { value: '' }));
     products.forEach(p => select.append(el('option', p.name, { value: p.id })));
     const action = button('Publicar produto', () => publish('product', select.value)); action.disabled = !products.length;
-    individual.append(select, action);
+    action.disabled = true;
+    select.addEventListener('change', () => { action.disabled = !select.value; });
+    const controls = el('div', null, { class: 'publicationControls' });
+    controls.append(select, action); individual.append(controls);
     products.forEach(p => { const links = publicationLinks('product', p.id); if (links.children.length) { individual.append(el('b', p.name), links); } });
   }
   function edit(panel = {}, duplicate = false) {
-    const form = el('form', null, { class: 'editorBody' });
-    form.append(el('h2', duplicate ? 'Duplicar painel' : panel.id ? 'Editar painel' : 'Criar painel'));
+    const form = el('form', null, { class: 'editorBody panelEditor' });
+    const heading = el('div', null, { class: 'panelEditorHeading' });
+    heading.append(el('h2', duplicate ? 'Duplicar painel' : panel.id ? 'Editar painel' : 'Criar painel'),
+      el('p', 'Personalize a mensagem e escolha os produtos exibidos no Discord.'));
+    const layout = el('div', null, { class: 'panelEditorLayout' });
+    const settings = el('div', null, { class: 'panelEditorSettings' });
+    const details = el('div', null, { class: 'panelFieldGrid' });
+    const media = el('div', null, { class: 'panelFieldGrid' });
+    settings.append(el('h3', 'Informações do painel'), details, el('h3', 'Aparência e publicação'), media);
+    layout.append(settings);
+    form.append(heading, layout);
     const fields = {};
     const definitions = [['name','Nome'],['title','Título'],['description','Descrição'],['color','Cor'],['banner','Banner URL'],['thumbnail','Thumbnail URL'],['footer','Rodapé'],['placeholder','Texto do menu'],['channelId','Canal padrão (Discord ID)']];
     definitions.forEach(([key, label]) => {
       const wrap = el('label', label, { class: 'field' });
       const input = el(key === 'description' ? 'textarea' : 'input');
       input.value = panel[key] || (key === 'color' ? '#20d990' : key === 'placeholder' ? 'Selecione um produto para comprar' : '');
-      fields[key] = input; wrap.append(input); form.append(wrap);
+      input.className = 'control';
+      if (key === 'color') input.type = 'color';
+      if (key === 'banner' || key === 'thumbnail') input.placeholder = 'https://...';
+      fields[key] = input; wrap.append(input);
+      (['name','title','description','footer','placeholder'].includes(key) ? details : media).append(wrap);
     });
     if (duplicate) { fields.name.value += ' (cópia)'; fields.title.value += ' (cópia)'; }
     let ids = [...(panel.productIds || [])];
     const picker = el('select', null, { class: 'control' });
     const chosen = el('div');
-    const preview = el('div', null, { class: 'surface cardPad' });
+    const preview = el('div', null, { class: 'panelPreview' });
+    const previewColumn = el('aside', null, { class: 'panelPreviewColumn' });
+    const productsArea = el('div', null, { class: 'panelProductsArea' });
+    settings.append(productsArea);
+    layout.append(previewColumn); previewColumn.append(preview);
     const read = () => ({ ...Object.fromEntries(Object.entries(fields).map(([key, input]) => [key, input.value])), productIds: ids, guildId: bot.settings?.guildId || '' });
     function refresh() {
       picker.replaceChildren(el('option', 'Escolher produto', { value: '' }));
@@ -149,10 +170,14 @@
       if (data.footer) preview.append(el('small', data.footer));
     }
     form.addEventListener('input', e => { if (Object.values(fields).includes(e.target)) refresh(); });
-    form.append(el('p', 'Produtos na ordem de exibição'), picker, button('Adicionar', () => { if (picker.value && !ids.includes(picker.value)) { ids.push(picker.value); refresh(); } }), chosen, preview);
+    const pickerRow = el('div', null, { class: 'publicationControls' });
+    pickerRow.append(picker, button('Adicionar', () => { if (picker.value && !ids.includes(picker.value)) { ids.push(picker.value); refresh(); } }));
+    productsArea.append(el('h3', 'Produtos na ordem de exibição'), pickerRow, chosen);
     const error = el('p', '', { class: 'statusText' });
     const save = el('button', 'Salvar painel', { class: 'button primary', type: 'submit' });
-    form.append(error, button('Cancelar', () => dialog.close()), save);
+    const footer = el('div', null, { class: 'panelEditorFooter' });
+    footer.append(error, button('Cancelar', () => dialog.close()), save);
+    form.append(footer);
     form.addEventListener('submit', async e => {
       e.preventDefault(); save.disabled = true;
       try { await api('/sales-panels' + (panel.id && !duplicate ? '/' + encodeURIComponent(panel.id) : ''), panel.id && !duplicate ? 'PUT' : 'POST', read()); dialog.close(); await load(); }
