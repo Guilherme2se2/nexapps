@@ -11,8 +11,9 @@
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/assets/tokens.css">
   <link rel="stylesheet" href="/assets/landing.css">
+<link rel="stylesheet" href="/assets/mobile.css">
 </head>
-<body>
+<body class="landing">
 
   <!-- ============================ Navbar ============================ -->
   <nav class="nav" id="nav">
@@ -33,11 +34,14 @@
       <div class="nav-actions">
         <a class="btn btn-ghost" href="/login">Entrar</a>
         <a class="btn btn-primary" href="/dashboard.html">Dashboard</a>
-        <button class="burger" id="burger" type="button" aria-label="Abrir menu">
+        <button class="burger" id="burger" type="button" aria-label="Abrir menu" aria-expanded="false" aria-controls="mobileNav">
           <i data-lucide="menu"></i>
         </button>
       </div>
     </div>
+  <div class="nav-mobile" id="mobileNav" aria-label="Navegação móvel">
+    <a href="#recursos">Recursos</a><a href="#como-funciona">Como funciona</a><a href="#planos">Planos</a><a href="#taxas">Taxas</a><a href="#perguntas">Perguntas</a>
+  </div>
   </nav>
 
   <!-- ============================= Hero ============================= -->

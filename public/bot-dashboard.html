@@ -17,8 +17,9 @@
 <link rel="stylesheet" href="/assets/catalog-polish.css">
 <link rel="stylesheet" href="/assets/sidebar-toggle.css">
 <link rel="stylesheet" href="/assets/dashboard-premium.css">
+<link rel="stylesheet" href="/assets/mobile.css">
 </head>
-<body>
+<body class="botDashboard">
 <div class="app" id="app">
   <aside class="sidebar" id="sidebar">
     <div class="brandRow"><img src="/assets/n.svg" alt=""><span class="brandName">Nex Pay</span><button class="sidebarToggle" id="sidebarToggle" title="Recolher menu" aria-label="Recolher menu"><i data-lucide="panel-left-close"></i></button></div>
@@ -81,7 +82,7 @@
 (()=>{
 'use strict';
 const $=(id)=>document.getElementById(id), app=$('app'), id=new URLSearchParams(location.search).get('id'), brl=new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'}), esc=(v)=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])), root='/api/my-bots/'+encodeURIComponent(id||''), productApi=root+'/products';
-let bot=null, products=[], orders=[], customers=[], coupons=[], page='products', productMode='table', selected=new Set(), editingId=null, stockProductId=null;
+let bot=null, products=[], orders=[], customers=[], coupons=[], page='products', productMode=matchMedia('(max-width: 760px)').matches?'grid':'table', selected=new Set(), editingId=null, stockProductId=null;
 function icons(){if(window.lucide)window.lucide.createIcons()}
 function toast(message,type='success'){const node=document.createElement('div');node.className='toast '+type;node.textContent=message;$('toastRegion').appendChild(node);setTimeout(()=>node.remove(),3600)}
 async function request(url,options={}){const res=await fetch(url,{credentials:'same-origin',...options,headers:{...(options.headers||{}),...(options.body?{'Content-Type':'application/json'}:{})}});const data=await res.json().catch(()=>({}));if(!res.ok)throw new Error(data.error||'Não foi possível concluir a solicitação.');return data}
@@ -128,8 +129,10 @@ window.NexCatalog = {
   setRenderer(fn) { renderProducts = fn; if (bot) renderProducts(); },
   selectVisible(ids) { selected = new Set(ids); renderProducts(); }
 };
+document.querySelectorAll('[data-view-mode]').forEach(button=>button.classList.toggle('active',button.dataset.viewMode===productMode));
 start();
 setInterval(async()=>{if(!bot)return;try{const data=await request(root);bot=data.bot;const online=bot.status==='online';$('instanceStatus').innerHTML='<i class="onlineDot '+(online?'online':'')+'"></i>'+(online?'Online':bot.status==='starting'?'Iniciando':'Offline');$('connectionPill').textContent=online?'Bot online':bot.status==='starting'?'Conectando':'Bot offline';$('connectionPill').classList.toggle('active',online);$('settingsBotStatus').textContent=online?'Conectado ao Discord':bot.status==='starting'?'Conectando ao Gateway':'Desconectado';$('settingsStatusBadge').textContent=online?'Online':bot.status==='starting'?'Iniciando':'Offline';$('settingsStatusBadge').classList.toggle('active',online)}catch{}},15000);
 })();
 </script>
-<script src="/assets/dashboard-ui.js"></script><script src="/assets/bot-tickets.js"></script><script src="/assets/sales-panels.js"></script><script src="/assets/bot-workspace.js"></script><script src="/assets/product-editor.js"></script><script src="/assets/catalog-polish.js"></script><script src="/assets/operations.js"></script><script src="/assets/sidebar-toggle.js"></script><script src="/assets/dashboard-catalog.js"></script></body></html>
+<script src="/assets/dashboard-ui.js"></script><script src="/assets/bot-tickets.js"></script><script src="/assets/sales-panels.js"></script><script src="/assets/bot-workspace.js"></script><script src="/assets/product-editor.js"></script><script src="/assets/catalog-polish.js"></script><script src="/assets/operations.js"></script><script src="/assets/sidebar-toggle.js"></script><script src="/assets/dashboard-catalog.js"></script><script src="/assets/mobile.js"></script>
+</body></html>

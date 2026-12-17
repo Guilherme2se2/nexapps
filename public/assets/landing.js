@@ -24,13 +24,30 @@
     burger.addEventListener('click', function () {
       var mobile = document.querySelector('.nav-mobile');
       if (mobile) {
-        mobile.classList.toggle('is-open');
+        var open = mobile.classList.toggle('is-open');
+        burger.setAttribute('aria-expanded', String(open));
+        burger.setAttribute('aria-label', open ? 'Fechar menu' : 'Abrir menu');
         return;
       }
       var target = document.getElementById('recursos');
       if (target) target.scrollIntoView({ behavior: 'smooth' });
     });
   }
+
+  var mobileNav = document.querySelector('.nav-mobile');
+  function closeMobileNav() {
+    if (!mobileNav || !burger) return;
+    mobileNav.classList.remove('is-open');
+    burger.setAttribute('aria-expanded', 'false');
+    burger.setAttribute('aria-label', 'Abrir menu');
+  }
+  if (mobileNav) mobileNav.addEventListener('click', function (event) {
+    if (event.target.closest('a')) closeMobileNav();
+  });
+  document.addEventListener('keydown', function (event) {
+    if (event.key === 'Escape') closeMobileNav();
+  });
+  window.matchMedia('(min-width: 901px)').addEventListener('change', closeMobileNav);
 
   /* --------------------------- Reveal --------------------------- */
   var reveals = document.querySelectorAll('.reveal');
