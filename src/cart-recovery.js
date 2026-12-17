@@ -30,6 +30,7 @@ async function processCartRecovery({ state, save, discord, getBotToken, now = Da
         try { await discord.apiRequest(token, 'DELETE', '/channels/' + cart.channelId); }
         catch (error) { if (error.status !== 404) throw error; }
         delete bot.salesCarts[key];
+        bot.abandonedCartCount = (Number(bot.abandonedCartCount) || 0) + 1;
         const product = (bot.products || []).find(p => p.id === cart.productId);
         const previous = state.cartRecoveries.filter(r => r.botId === bot.id && r.buyerId === cart.buyerId);
         if (product && /^\d{17,20}$/.test(cart.buyerId) && !previous.some(r => r.status === 'stopped' ||

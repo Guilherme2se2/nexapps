@@ -182,13 +182,14 @@ function createBot({ onReady, onInteraction, onMemberAdd, memberEvents = false, 
   let heartbeat = null;
   let reconnectTimer = null;
   let heartbeatPending = false;
+  let heartbeatSentAt = 0;
   let seq = null;
   let stopped = false;
   let attempts = 0;
   const voiceAdapters = new Map();
   const voiceConnections = new Map();
   let botUserId = null;
-  const status = { connected: false, tag: null, guilds: 0, startedAt: null, error: null };
+  const status = { connected: false, tag: null, guilds: 0, startedAt: null, error: null, latencyMs: null };
 
   function setPresence() {
     send(3, {
@@ -213,6 +214,7 @@ function createBot({ onReady, onInteraction, onMemberAdd, memberEvents = false, 
         return;
       }
       heartbeatPending = true;
+      heartbeatSentAt = Date.now();
       send(1, seq);
     }, interval);
   }
@@ -235,6 +237,7 @@ function createBot({ onReady, onInteraction, onMemberAdd, memberEvents = false, 
         });
       } else if (msg.op === 11) {
         heartbeatPending = false;
+        if (heartbeatSentAt) status.latencyMs = Date.now() - heartbeatSentAt;
       } else if (msg.op === 1) {
         heartbeatPending = true;
         send(1, seq);
@@ -294,6 +297,12 @@ function createBot({ onReady, onInteraction, onMemberAdd, memberEvents = false, 
   }
 
   return {
+    disconnectVoice(guildId) {
+      const connection = voiceConnections.get(guildId);
+      if (!connection) return false;
+      connection.destroy();
+      return true;
+    },
     async connectVoice(guildId, channelId) {
       if (!status.connected || !botUserId) throw new Error('Gateway desconectado.');
       const { joinVoiceChannel, entersState, VoiceConnectionStatus } = require('@discordjs/voice');

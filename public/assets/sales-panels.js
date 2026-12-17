@@ -41,19 +41,26 @@
   }
   function publicationLinks(kind, id) {
     const list = el('div', null, { class: 'publicationLinks' });
-    const seen = new Set();
+    const groups = new Map();
     publications.filter(p => p.kind === kind && p.targetId === id).forEach(p => {
-      const key = [p.guildId, p.channelId, p.messageId].join('/');
-      if (seen.has(key)) return;
-      seen.add(key);
-      const line = el('div', null, { class: 'statusText' });
-      line.append(el('a', 'Canal ' + p.channelId + ' · Abrir no Discord', { href: 'https://discord.com/channels/' + p.guildId + '/' + p.channelId + '/' + p.messageId, target: '_blank', rel: 'noopener' }));
-      if (p.error) {
-        const warning = el('span', ' · Atualização falhou', { title: String(p.error) });
-        line.append(warning);
-      }
-      list.append(line);
+      const key = p.guildId + '/' + p.channelId;
+      const group = groups.get(key) || new Map();
+      group.set(p.messageId, p); groups.set(key, group);
     });
+    for (const group of groups.values()) {
+      const entries = [...group.values()], first = entries.find(p => !p.missing) || entries[0];
+      const details = el('details', null, { class: 'publicationGroup' });
+      details.append(el('summary', 'Canal ' + first.channelId + ' · ' + entries.length + ' publicação(ões)'));
+      entries.forEach((p, index) => {
+        const line = el('div', null, { class: 'statusText' });
+        if (p.missing) line.append('Publicação ' + (index + 1) + ' · Mensagem apagada');
+        else line.append(el('a', 'Abrir publicação ' + (index + 1), { href: 'https://discord.com/channels/' + p.guildId + '/' + p.channelId + '/' + p.messageId, target: '_blank', rel: 'noopener' }));
+        if (p.error && !p.missing) line.append(el('span', ' · Atualização falhou', { title: String(p.error) }));
+        details.append(line);
+      });
+      if (entries.every(p => p.missing)) details.append(button('Republicar', () => publish(kind, id)));
+      list.append(details);
+    }
     return list;
   }
   function publish(kind, id) {

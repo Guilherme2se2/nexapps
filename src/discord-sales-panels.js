@@ -58,7 +58,15 @@ function render(bot, kind, targetId, page = 0) {
   return { embeds: [embed], components };
 }
 function hash(payload) { return crypto.createHash('sha256').update(JSON.stringify(payload)).digest('hex'); }
+const publishing = new Set();
 async function publish(bot, token, kind, targetId, guildId, channelId) {
+  const lock = [bot.id, kind, targetId, guildId, channelId].join(':');
+  if (publishing.has(lock)) throw new Error('Publicação em andamento.');
+  publishing.add(lock);
+  try { return await publishLocked(bot, token, kind, targetId, guildId, channelId); }
+  finally { publishing.delete(lock); }
+}
+async function publishLocked(bot, token, kind, targetId, guildId, channelId) {
   if (bot.subscriptionStatus !== 'active' || Date.parse(bot.expiresAt) <= Date.now()) throw new Error('A assinatura do bot está inativa.');
     if (!/^\d{17,20}$/.test(String(guildId)) || !/^\d{17,20}$/.test(String(channelId)) || !bot.settings?.guildId || String(bot.settings.guildId) !== String(guildId)) throw new Error('Configure o servidor do bot antes de publicar.');
   const channel = await discord.apiRequest(token, 'GET', `/channels/${channelId}`);
@@ -66,6 +74,20 @@ async function publish(bot, token, kind, targetId, guildId, channelId) {
   const target = kind === 'product' ? (bot.products || []).find((p) => p.id === targetId) : (bot.salesPanels || []).find((p) => p.id === targetId);
   if (!target) throw new Error('Produto ou painel não encontrado.');
   const payload = { ...render(bot, kind, targetId), allowed_mentions: { parse: [] } };
+  const existing = (bot.salesPublications || []).find(p => p.kind === kind && p.targetId === targetId &&
+    p.guildId === String(guildId) && p.channelId === String(channelId) && !p.missing);
+  if (existing) {
+    try {
+      await discord.apiRequest(token, 'GET', `/channels/${channelId}/messages/${existing.messageId}`);
+      await discord.apiRequest(token, 'PATCH', `/channels/${channelId}/messages/${existing.messageId}`, payload);
+      existing.hash = hash(payload);
+      delete existing.error; delete existing.retryAt; delete existing.failures;
+      return existing;
+    } catch (error) {
+      if (error.code !== 10008) throw error;
+      existing.missing = true;
+    }
+  }
   const message = await discord.apiRequest(token, 'POST', `/channels/${channelId}/messages`, payload);
   bot.salesPublications ||= [];
   const publication = { id: id('pub'), kind, targetId, guildId: String(guildId), channelId: String(channelId), messageId: message.id, hash: hash(payload), createdAt: new Date().toISOString() };
@@ -78,16 +100,24 @@ async function sync(bot, token, save) {
   syncing.add(bot.id);
   try {
     for (const pub of bot.salesPublications || []) {
+      if (pub.missing) continue;
       if (!bot.settings?.guildId || String(pub.guildId) !== String(bot.settings.guildId)) continue;
       if (Date.parse(pub.retryAt || '') > Date.now()) continue;
       const payload = { ...render(bot, pub.kind, pub.targetId), allowed_mentions: { parse: [] } };
       const next = hash(payload);
-      if (next === pub.hash) continue;
+      if (next === pub.hash && Date.now() - (Date.parse(pub.verifiedAt || '') || 0) < 15 * 60 * 1000) continue;
       try {
+        if (next === pub.hash) {
+          await discord.apiRequest(token, 'GET', `/channels/${pub.channelId}/messages/${pub.messageId}`);
+          pub.verifiedAt = new Date().toISOString(); delete pub.error; delete pub.retryAt; delete pub.failures; save();
+          continue;
+        }
         await discord.apiRequest(token, 'PATCH', `/channels/${pub.channelId}/messages/${pub.messageId}`, payload);
+        pub.verifiedAt = new Date().toISOString();
         pub.hash = next; pub.updatedAt = new Date().toISOString(); delete pub.error; delete pub.retryAt; delete pub.failures; save();
       } catch (error) {
         pub.error = String(error.message).slice(0, 250);
+        if (error.code === 10008) { pub.missing = true; delete pub.retryAt; save(); continue; }
         pub.failures = (Number(pub.failures) || 0) + 1;
         pub.retryAt = new Date(Date.now() + Math.min(900000, 30000 * 2 ** Math.min(pub.failures - 1, 5))).toISOString();
         save();

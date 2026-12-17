@@ -24,6 +24,8 @@ const discord = require('./src/discord');
 const stormWallet = require('./src/storm-wallet');
 const stormSync = require('./src/storm-sync');
 const { deliverBotOrder } = require('./src/bot-delivery');
+const { backupState, botHealth, inspectPermissions } = require('./src/operations');
+const { sendDiscordLog } = require('./src/discord-logs');
 const { processCartRecovery } = require('./src/cart-recovery');
 const { createSalesInstance } = require('./bot/sales-instance');
 const salesPanels = require('./src/discord-sales-panels');
@@ -96,6 +98,9 @@ function reconcileBotRuntimes() {
       changed = true;
     } else {
       const status = running.client.status();
+      instance.runtimeDiagnostics ||= {};
+      instance.runtimeDiagnostics.latencyMs = status.latencyMs ?? null;
+      instance.runtimeDiagnostics.startedAt = status.startedAt;
       const nextStatus = status.connected ? 'online' : 'offline';
       if (instance.status !== nextStatus || instance.runtimeError !== (status.error || undefined)) {
         instance.status = nextStatus;
@@ -114,6 +119,52 @@ const PORT = Number(process.env.PORT) || 8080;
 const HOST = process.env.HOST || '0.0.0.0';
 const APP_URL = String(process.env.APP_URL || 'https://nexapps.discloud.app').replace(/\/+$/, '');
 const PUBLIC_DIR = path.join(__dirname, 'public');
+
+function runBackup() {
+  try { backupState(store.getState(), path.join(store.DATA_DIR, 'backups')); }
+  catch (error) { console.error('[backup] ' + error.message); }
+}
+let operationsRunning = false;
+async function monitorInstances() {
+  if (operationsRunning) return;
+  operationsRunning = true;
+  try {
+    const state = store.getState();
+    for (const instance of state.botInstances || []) {
+      if (instance.status === 'online') {
+        try {
+          const token = api.getBotToken(instance.id, instance.ownerDiscordId);
+          if (token) {
+            const issues = await inspectPermissions(instance, token, discord);
+            instance.runtimeDiagnostics = { ...instance.runtimeDiagnostics, issues, checkedAt: new Date().toISOString() };
+          }
+        } catch (error) {
+          instance.runtimeDiagnostics = { ...instance.runtimeDiagnostics, issues: ['Não foi possível verificar as permissões do Discord.'], checkedAt: new Date().toISOString() };
+        }
+      }
+      const health = botHealth(instance, (state.tickets || []).filter(t => t.botInstanceId === instance.id && t.ownerDiscordId === instance.ownerDiscordId),
+        (state.orders || []).filter(o => o.botInstanceId === instance.id && o.ownerDiscordId === instance.ownerDiscordId));
+      const previous = new Set(instance.activeAlertKeys || []);
+      const fresh = health.alerts.filter(a => !previous.has(a.key));
+      instance.activeAlertKeys = health.alerts.map(a => a.key);
+      if (fresh.length) {
+        try {
+          const token = api.getBotToken(instance.id, instance.ownerDiscordId);
+          if (token && instance.status === 'online') await sendDiscordLog(token, instance, 'system', instance.settings?.guildId, 'Alertas da instância',
+            fresh.map(a => ({ name: 'Atenção', value: a.message })));
+          if (token && fresh.some(a => ['offline', 'payments', 'delivery'].includes(a.key))) {
+            await discord.sendDirectMessage(token, instance.ownerDiscordId, { allowed_mentions: { parse: [] },
+              embeds: [{ title: 'Alertas da sua instância Nex Pay', color: 0xe9a23b,
+                description: fresh.map(a => '• ' + a.message).join('\n').slice(0, 4000) }] });
+          }
+        } catch { /* Alertas continuam disponíveis no painel. */ }
+      }
+    }
+    store.save();
+  } finally { operationsRunning = false; }
+}
+setInterval(runBackup, 60 * 60 * 1000).unref();
+setInterval(() => { void monitorInstances().catch(error => console.error('[monitor] ' + error.message)); }, 15 * 60 * 1000).unref();
 
 const app = express();
 app.disable('x-powered-by');
@@ -381,6 +432,8 @@ app.use((error, req, res, next) => { // eslint-disable-line no-unused-vars
 if (applyBotGrant(store.getState())) store.save();
 const server = app.listen(PORT, HOST, () => {
   store.getState(); // garante a base criada
+  runBackup();
+  void monitorInstances().catch(error => console.error('[monitor] ' + error.message));
   console.log(`\n  Nex Pay no ar em ${APP_URL}`);
   console.log(`  Painel:   ${APP_URL}/dashboard`);
   console.log(`  Login:    ${APP_URL}/login`);

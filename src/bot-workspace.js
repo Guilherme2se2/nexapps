@@ -56,6 +56,7 @@ function registerBotWorkspace(router, { access, store, getBotToken, wrap }) {
       ticketFeedbackEnabled: s.ticketFeedbackEnabled !== false, ticketFeedbackMessage: s.ticketFeedbackMessage || '',
       ticketLogChannelId: s.ticketLogChannelId || '', salesLogChannelId: s.salesLogChannelId || '',
       systemLogChannelId: s.systemLogChannelId || '', welcomeChannelId: s.welcomeChannelId || '', logGuildId: s.logGuildId || ''
+      , managementRoles: s.managementRoles || {}, ticketAssigneeIds: s.ticketAssigneeIds || []
     }, runtime: { enabled: bot.runtimeEnabled !== false, status: bot.status }, ticketTypes: bot.ticketTypes || [], ticketPanels: bot.ticketPanels || [] });
   });
   router.post(base + '/runtime', ...access, (req, res) => {
@@ -71,6 +72,29 @@ function registerBotWorkspace(router, { access, store, getBotToken, wrap }) {
   router.put(base + '/settings', ...access, wrap(async (req, res) => {
     const bot = req.ownedBot, body = req.body || {}, s = bot.settings || {};
     const changes = {};
+    if ('managementRoles' in body || 'ticketAssigneeIds' in body) {
+      const guildId = String(s.guildId || '');
+      if (!snowflake(guildId)) return res.status(400).json({ error: 'Configure o servidor primeiro.' });
+      const areas = ['products', 'panels', 'tickets', 'sales', 'logs'];
+      const roles = body.managementRoles ?? s.managementRoles ?? {};
+      const assignees = body.ticketAssigneeIds ?? s.ticketAssigneeIds ?? [];
+      if (!roles || typeof roles !== 'object' || !Array.isArray(assignees) || assignees.length > 25 || assignees.some(id => !snowflake(id)) ||
+        areas.some(area => !Array.isArray(roles[area] || []) || (roles[area] || []).length > 25 || (roles[area] || []).some(id => !snowflake(id))))
+        return res.status(400).json({ error: 'Cargos ou atendentes inválidos.' });
+      try {
+        const token = tokenFor(bot);
+        const available = await discord.apiRequest(token, 'GET', '/guilds/' + guildId + '/roles');
+        if (areas.some(area => (roles[area] || []).some(id => id === guildId || !available.some(r => r.id === id))))
+          return res.status(400).json({ error: 'Selecione cargos específicos deste servidor.' });
+        if (assignees.length && !snowflake(s.supportRoleId)) return res.status(400).json({ error: 'Configure o cargo de suporte primeiro.' });
+        for (const id of assignees) {
+          const member = await discord.apiRequest(token, 'GET', '/guilds/' + guildId + '/members/' + id);
+          if (!(member.roles || []).includes(s.supportRoleId)) return res.status(400).json({ error: 'Cada atendente precisa ter o cargo de suporte.' });
+        }
+      } catch (error) { return res.status(400).json({ error: error.message }); }
+      changes.managementRoles = Object.fromEntries(areas.map(area => [area, [...new Set(roles[area] || [])]]));
+      changes.ticketAssigneeIds = [...new Set(assignees)];
+    }
     if ('ticketFeedbackEnabled' in body) {
       if (typeof body.ticketFeedbackEnabled !== 'boolean') return res.status(400).json({ error: 'Feedback inválido.' });
       changes.ticketFeedbackEnabled = body.ticketFeedbackEnabled;

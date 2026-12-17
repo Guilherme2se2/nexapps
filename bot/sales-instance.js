@@ -141,7 +141,8 @@ function centralMessage(instance) {
       row(hub('tickets', 'Tickets', '🎫', 1), hub('createticket', 'Criar ticket', '➕', 3), hub('estoque', 'Estoque', '📦'), hub('pedidos', 'Pedidos', '🧾')),
       row(hub('pagamentos', 'Pagamentos', '💳'), hub('cupom', 'Cupons', '🏷️'), hub('personalizar', 'Personalização', '🎨'), hub('logs', 'Logs', '📜')),
       row(button('nexpay:local:pix', 'Chave Pix', '🔐'), button('nexpay:local:customers', 'Clientes', '👥'),
-        button('nexpay:local:reports', 'Estatísticas', '📈'), button('nexpay:local:subscription', 'Assinatura', '💳'))
+        button('nexpay:local:reports', 'Estatísticas', '📈'), button('nexpay:local:subscription', 'Assinatura', '💳')),
+      row(button('nexpay:hub:voiceoff', 'Desconectar voz', '🔇'), button('nexpay:hub:health', 'Diagnóstico', '🩺'))
     ]
   };
 }
@@ -324,7 +325,8 @@ function createSalesInstance({ instance, token, discord, store, createCheckout, 
     });
   };
   const guildAccess = require('./guild-access').createGuildAccess(instance, discord, token);
-  const productOwner = guildAccess.canManage;
+  const { delegatedAreas, canDelegate } = require('./management-roles');
+  const productOwner = i => guildAccess.canManage(i) || canDelegate(i, instance);
   const isInstanceOwner = i => userIdOf(i) === String(instance.ownerDiscordId);
   const panelCommands = createPanelCommands({ instance, token, store, canManage: productOwner, callback: interactionCallback,
     reply: (i, data, type) => productReply(i, { ...data, hideNavigation: true }, type), v2, container, text, row, button, editOriginal });
@@ -784,12 +786,24 @@ function createSalesInstance({ instance, token, discord, store, createCheckout, 
       const parentCategoryId = category?.categoryId || instance.settings?.ticketCategoryId;
       if (/^\d{17,20}$/.test(String(parentCategoryId || ''))) payload.parent_id = String(parentCategoryId);
       const channel = await discord.apiRequest(token, 'POST', `/guilds/${interaction.guild_id}/channels`, payload);
+      let assignee = null;
+      const supportRole = String(instance.settings?.supportRoleId || '');
+      if (/^\d{17,20}$/.test(supportRole)) {
+        const candidates = require('../src/operations').availableAssignees(instance.settings?.ticketAssigneeIds || [],
+          state.tickets.filter(t => t.botInstanceId === instance.id));
+        for (const candidate of candidates) {
+          try {
+            const member = await discord.apiRequest(token, 'GET', '/guilds/' + interaction.guild_id + '/members/' + candidate);
+            if ((member.roles || []).includes(supportRole)) { assignee = candidate; break; }
+          } catch { /* Tentar o próximo atendente. */ }
+        }
+      }
       const ticket = {
         id: `tkt_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`,
         botInstanceId: instance.id, ownerDiscordId: instance.ownerDiscordId,
         guildId: interaction.guild_id, channelId: channel.id, userId,
         username: txt(interaction.member?.user?.global_name || interaction.member?.user?.username || interaction.user?.username || 'Cliente', 80),
-        category: category?.name || 'Geral', priority: 'normal', assignedUserId: null, additionalUserIds: [], rating: null,
+        category: category?.name || 'Geral', priority: 'normal', assignedUserId: assignee, additionalUserIds: [], rating: null,
         status: 'open', createdAt: new Date().toISOString(), closedAt: null, reopenedAt: null
       };
       state.tickets.unshift(ticket);
@@ -1252,7 +1266,16 @@ function createSalesInstance({ instance, token, discord, store, createCheckout, 
         if (command === 'produto') return productOwner(interaction) ? productReply(interaction, productList()) : productDenied(interaction);
         if (command === 'ajuda') return interactionCallback(interaction, token, 4, { ...helpMessage(instance), flags: FLAGS_COMPONENTS_V2 | FLAGS_EPHEMERAL });
         if (command === 'painel') {
-          if (!productOwner(interaction)) {
+          const areas = delegatedAreas(interaction, instance);
+          if (!guildAccess.canManage(interaction) && areas.length) {
+            const links = {
+              products: ['setproduto', 'Produtos', '🛒'], panels: ['setpainel', 'Painéis', '🎛️'],
+              tickets: ['tickets', 'Tickets', '🎫'], sales: ['pedidos', 'Pedidos', '🧾'], logs: ['logs', 'Logs', '📜']
+            };
+            return productReply(interaction, v2(container(text('# Central do servidor'),
+              row(...areas.map(a => button('nexpay:hub:' + links[a][0], links[a][1], links[a][2], 1))))));
+          }
+          if (!guildAccess.canManage(interaction)) {
             return interactionCallback(interaction, token, 4, { ...v2(container(text('🔒 O painel desta instância só pode ser aberto pela conta proprietária.'))), flags: FLAGS_COMPONENTS_V2 | FLAGS_EPHEMERAL });
           }
           try {
@@ -1366,7 +1389,7 @@ function createSalesInstance({ instance, token, discord, store, createCheckout, 
         }
         if (customId.startsWith('nexpay:hub:')) {
           if (!productOwner(interaction)) return productDenied(interaction);
-          if (!isInstanceOwner(interaction) && !['home', 'setproduto', 'criarpainel', 'setpainel', 'tickets', 'createticket', 'ticketlist', 'ticketconfig', 'cupom', 'logs', 'estoque', 'pedidos', 'pagamentos', 'config', 'personalizar'].includes(customId.slice('nexpay:hub:'.length)))
+          if (!isInstanceOwner(interaction) && !['home', 'setproduto', 'criarpainel', 'setpainel', 'tickets', 'createticket', 'ticketlist', 'ticketconfig', 'cupom', 'logs', 'estoque', 'pedidos', 'pagamentos', 'config', 'personalizar', 'voiceoff', 'health'].includes(customId.slice('nexpay:hub:'.length)))
             return productDenied(interaction);
           if (customId === 'nexpay:hub:home') {
             try { return await openManagement(interaction); }
@@ -1377,6 +1400,19 @@ function createSalesInstance({ instance, token, discord, store, createCheckout, 
             }
           }
           const command = customId.slice('nexpay:hub:'.length);
+          if (command === 'voiceoff') {
+            const disconnected = client.disconnectVoice(String(interaction.guild_id));
+            return interactionCallback(interaction, token, 4, { content: disconnected ? '🔇 Bot desconectado da voz.' : 'O bot não está em um canal de voz.', flags: FLAGS_EPHEMERAL });
+          }
+          if (command === 'health') {
+            const health = require('../src/operations').botHealth(instance,
+              (store.getState().tickets || []).filter(t => t.botInstanceId === instance.id),
+              (store.getState().orders || []).filter(o => o.botInstanceId === instance.id && o.ownerDiscordId === instance.ownerDiscordId));
+            const runtime = client.status();
+            return interactionCallback(interaction, token, 4, { embeds: [{ title: 'Diagnóstico da instância', color: 0x20d990,
+              description: 'Gateway: ' + (runtime.connected ? 'online' : 'offline') + '\nLatência: ' + (runtime.latencyMs == null ? 'indisponível' : runtime.latencyMs + ' ms') +
+                '\n' + (health.alerts.map(a => '⚠️ ' + a.message).join('\n') || 'Nenhum alerta ativo.') }], flags: FLAGS_EPHEMERAL });
+          }
           if (command === 'createticket') return ticketTypeAction(interaction, 'nexpay:tt:new');
           if (command === 'tickets') {
             const s = instance.settings || {};

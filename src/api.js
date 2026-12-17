@@ -22,6 +22,7 @@ const { webhookUrl, postWebhook } = require('./safe-webhook');
 const { constantEqual } = require('./site-security');
 const salesPanels = require('./discord-sales-panels');
 const { registerBotWorkspace } = require('./bot-workspace');
+const { botHealth, recordAudit } = require('./operations');
 
 const { round, id: newId } = store;
 
@@ -285,6 +286,43 @@ function createApi() {
     req.ownedBot = bot; next();
   };
   const panelAccess = [requireCustomer, withOwnedBot];
+  router.use('/my-bots/:id', (req, res, next) => {
+    if (['POST', 'PUT', 'PATCH', 'DELETE'].includes(req.method)) {
+      const bot = ownedBot(req), actor = currentUser(req);
+      const resource = req.path.split('/').filter(Boolean)[0] || 'instância';
+      if (bot && actor?.provider === 'discord') res.on('finish', () => {
+        if (res.statusCode >= 200 && res.statusCode < 300) {
+          recordAudit(bot, actor.id, req.method + ' ' + resource);
+          store.save();
+        }
+      });
+    }
+    next();
+  });
+  router.get('/my-bots/:id/health', ...panelAccess, (req, res) => {
+    const bot = req.ownedBot, state = store.getState();
+    const tickets = (state.tickets || []).filter(t => t.botInstanceId === bot.id && t.ownerDiscordId === bot.ownerDiscordId);
+    const orders = (state.orders || []).filter(o => o.botInstanceId === bot.id && o.ownerDiscordId === bot.ownerDiscordId);
+    res.json({ ...botHealth(bot, tickets, orders), runtime: bot.runtimeDiagnostics || {},
+      audit: (bot.auditLogs || []).slice(0, 50), alerts: botHealth(bot, tickets, orders).alerts });
+  });
+  router.get('/my-bots/:id/refund-requests', ...panelAccess, (req, res) => {
+    res.json({ rows: (req.ownedBot.refundRequests || []).slice(0, 100) });
+  });
+  router.post('/my-bots/:id/refund-requests', ...panelAccess, (req, res) => {
+    const bot = req.ownedBot;
+    const order = (store.getState().orders || []).find(o => o.id === req.body?.orderId &&
+      o.botInstanceId === bot.id && o.ownerDiscordId === bot.ownerDiscordId && o.status === 'approved');
+    const amount = money(req.body?.amount), reason = String(req.body?.reason || '').trim().slice(0, 300);
+    if (!order || !(amount > 0) || amount > Number(order.amount) || !reason)
+      return res.status(400).json({ error: 'Informe um pedido aprovado, valor válido e motivo.' });
+    bot.refundRequests ||= [];
+    if (bot.refundRequests.some(r => r.orderId === order.id && r.status === 'requested'))
+      return res.status(409).json({ error: 'Já existe uma solicitação pendente para este pedido.' });
+    const request = { id: newId('rr'), orderId: order.id, amount, reason, status: 'requested', createdAt: new Date().toISOString() };
+    bot.refundRequests.unshift(request); store.save();
+    res.status(201).json({ request });
+  });
   registerBotWorkspace(router, { access: panelAccess, store, getBotToken, wrap });
   router.get('/my-bots/:id/discord-guilds', ...panelAccess, wrap(async (req, res) => {
     try {
@@ -359,6 +397,18 @@ function createApi() {
       (bot.activityLogs ||= []).unshift({ id: newId('blog'), action: 'Entrega manual realizada', detail: order.id, at: order.deliveredAt });
       store.save(); res.json({ ok: true });
     } catch (error) { order.deliveryStatus = previous || 'manual'; store.save(); res.status(502).json({ error: error.message }); }
+  }));
+  router.post('/my-bots/:id/orders/:orderId/retry-delivery', ...panelAccess, wrap(async (req, res) => {
+    const bot = req.ownedBot, state = store.getState();
+    const order = (state.orders || []).find(o => o.id === req.params.orderId && o.botInstanceId === bot.id && o.ownerDiscordId === bot.ownerDiscordId);
+    if (!order || order.status !== 'approved') return res.status(404).json({ error: 'Pedido aprovado não encontrado.' });
+    const product = (bot.products || []).find(p => p.id === order.botProductId);
+    if (!['failed', 'manual'].includes(order.deliveryStatus) || product?.deliveryType !== 'automatic')
+      return res.status(409).json({ error: 'Este pedido não está disponível para nova tentativa automática.' });
+    delete order.deliveryRetryAt;
+    order.deliveryAttemptCount = 0;
+    const result = await deliverBotOrder(state, order, store.save);
+    res.json({ status: order.deliveryStatus, error: result.error || null });
   }));
 
   /* ===== Auth ===== */
