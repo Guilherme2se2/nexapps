@@ -348,6 +348,43 @@ function createApi() {
     } catch (error) { res.status(400).json({ error: error.message }); }
   }));
   router.get('/my-bots/:id/sales-panels', ...panelAccess, (req, res) => res.json({ rows: req.ownedBot.salesPanels || [], publications: req.ownedBot.salesPublications || [] }));
+  router.get('/my-bots/:id/catalog-summary', ...panelAccess, (req, res) => {
+    const bot = req.ownedBot, units = {};
+    for (const order of store.getState().orders || []) {
+      if (order.botInstanceId !== bot.id || order.ownerDiscordId !== bot.ownerDiscordId || order.status !== 'approved' || !order.botProductId) continue;
+      units[order.botProductId] = (units[order.botProductId] || 0) + Math.max(1, Number(order.quantity) || 1);
+    }
+    res.json({ units });
+  });
+  router.get('/my-bots/:id/publications', ...panelAccess, wrap(async (req, res) => {
+    const bot = req.ownedBot, guildId = String(bot.settings?.guildId || '');
+    let guildName = '', channels = [];
+    const token = getBotToken(bot.id, bot.ownerDiscordId);
+    if (token && /^\d{17,20}$/.test(guildId)) {
+      try {
+        const [guild, list] = await Promise.all([
+          discord.apiRequest(token, 'GET', '/guilds/' + guildId),
+          discord.apiRequest(token, 'GET', '/guilds/' + guildId + '/channels')
+        ]);
+        guildName = guild.name; channels = list;
+      } catch { /* Exibir identificadores quando o Discord estiver indisponível. */ }
+    }
+    const rows = (bot.salesPublications || []).filter(p => p.guildId === guildId &&
+      (!req.query.productId || (p.kind === 'product' && p.targetId === req.query.productId)))
+      .map(p => ({ ...p, guildName: guildName || p.guildId, channelName: channels.find(c => c.id === p.channelId)?.name || p.channelId }));
+    res.json({ rows });
+  }));
+  for (const action of ['refresh', 'remove']) router.post('/my-bots/:id/publications/:publicationId/' + action, ...panelAccess, wrap(async (req, res) => {
+    const bot = req.ownedBot, pub = (bot.salesPublications || []).find(p => p.id === req.params.publicationId && p.guildId === bot.settings?.guildId);
+    if (!pub) return res.status(404).json({ error: 'Publicação não encontrada.' });
+    const token = getBotToken(bot.id, bot.ownerDiscordId);
+    if (!token) return res.status(400).json({ error: 'Configure o token do bot.' });
+    try {
+      if (action === 'refresh') await salesPanels.refreshPublication(bot, token, pub);
+      else await salesPanels.removePublication(bot, token, pub);
+      store.save(); res.json({ ok: true });
+    } catch (error) { res.status(502).json({ error: error.message }); }
+  }));
   router.post('/my-bots/:id/sales-panels', ...panelAccess, (req, res) => {
     const input = salesPanels.panelInput(req.body || {}, req.ownedBot);
     if (input.error) return res.status(400).json(input);

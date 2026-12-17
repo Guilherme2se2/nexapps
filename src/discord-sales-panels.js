@@ -51,7 +51,9 @@ function render(bot, kind, targetId, page = 0) {
   const options = ids.slice(page * 25, (page + 1) * 25).map((pid) => {
     const p = (bot.products || []).find((x) => x.id === pid);
     const stock = p ? available(p) : 0;
-    return { label: trim(p?.name || 'Produto removido', 100), value: pid, emoji: emoji(p?.emoji) || { name: '📦' } };
+    return { label: trim(p?.name || 'Produto removido', 100), value: pid,
+      description: p ? trim(money(price(p)) + ' · Estoque: ' + (stock === Infinity ? 'Ilimitado' : stock), 100) : 'Indisponível',
+      emoji: emoji(p?.emoji) || { name: '📦' } };
   });
   const components = options.length ? [row({ type: 3, custom_id: `nexpay:ps:select:${panel.id}:${page}`, placeholder: trim(panel.placeholder || 'Selecione um produto para comprar', 150), options })] : [];
   if (pages > 1) components.push(row(button(`nexpay:ps:page:${panel.id}:${Math.max(0, page - 1)}`, 'Anterior', page === 0), button(`nexpay:ps:page:${panel.id}:${Math.min(pages - 1, page + 1)}`, `Próxima (${page + 1}/${pages})`, page === pages - 1)));
@@ -95,6 +97,17 @@ async function publishLocked(bot, token, kind, targetId, guildId, channelId) {
   return publication;
 }
 const syncing = new Set();
+async function refreshPublication(bot, token, pub) {
+  const payload = { ...render(bot, pub.kind, pub.targetId), allowed_mentions: { parse: [] } };
+  await discord.apiRequest(token, 'PATCH', `/channels/${pub.channelId}/messages/${pub.messageId}`, payload);
+  pub.hash = hash(payload); pub.updatedAt = pub.verifiedAt = new Date().toISOString();
+  delete pub.error; delete pub.missing; delete pub.retryAt; delete pub.failures;
+}
+async function removePublication(bot, token, pub) {
+  try { await discord.apiRequest(token, 'DELETE', `/channels/${pub.channelId}/messages/${pub.messageId}`); }
+  catch (error) { if (error.code !== 10008 && error.status !== 404) throw error; }
+  bot.salesPublications = (bot.salesPublications || []).filter(p => p.id !== pub.id);
+}
 async function sync(bot, token, save) {
   if (syncing.has(bot.id)) return;
   syncing.add(bot.id);
@@ -125,4 +138,4 @@ async function sync(bot, token, save) {
     }
   } finally { syncing.delete(bot.id); }
 }
-module.exports = { available, price, usable, render, panelInput, publish, sync, money, emoji };
+module.exports = { available, price, usable, render, panelInput, publish, sync, money, emoji, refreshPublication, removePublication };

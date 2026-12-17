@@ -131,7 +131,7 @@
         const actions = make('div', null, 'headerActions');
         actions.append(button('Editar', () => edit(kind, item)), button('Publicar', () => publish(kind, item)),
           button('Excluir', async () => {
-            if (!confirm('Excluir este registro? Publicações existentes no Discord não serão removidas.')) return;
+            if (!await window.uiConfirm('Excluir este registro? Publicações existentes no Discord não serão removidas.')) return;
             await api('/workspace/ticket-' + (kind === 'type' ? 'types' : 'panels') + '/' + encodeURIComponent(item.id), 'DELETE');
             await reload(); showError('Registro excluído.');
           }));

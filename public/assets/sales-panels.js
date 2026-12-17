@@ -31,7 +31,7 @@
     dialog.replaceChildren(content);
     if (!dialog.open) dialog.showModal();
   }
-  function message(error) { window.alert(error.message || String(error)); }
+  function message(error) { window.NexCatalog.toast(error.message || String(error), 'error'); }
   async function load() {
     try {
       const [data, catalog, info] = await Promise.all([api('/sales-panels'), api('/products'), api('')]);
@@ -107,30 +107,12 @@
       const info = el('div'); info.append(el('b', panel.name), el('small', (panel.productIds || []).length + ' produtos'), publicationLinks('panel', panel.id));
       const actions = el('div', null, { class: 'headerActions' });
       actions.append(button('Editar', () => edit(panel)), button('Publicar', () => publish('panel', panel.id)), button('Duplicar', () => edit(panel, true)), button('Excluir', async () => {
-        if (!confirm('Excluir este painel? Os produtos serão preservados.')) return;
+        if (!await window.uiConfirm('Excluir este painel? Os produtos serão preservados.')) return;
         try { await api('/sales-panels/' + encodeURIComponent(panel.id), 'DELETE'); await load(); } catch (err) { message(err); }
       }));
       item.append(info, actions); host.append(item);
     });
-    const individual = document.querySelector('#individualPublications');
-    individual.replaceChildren(el('h3', 'Publicações individuais'));
-    const select = el('select', null, { class: 'control' });
-    select.append(el('option', products.length ? 'Selecione um produto' : 'Nenhum produto disponível', { value: '' }));
-    products.forEach(p => select.append(el('option', p.name, { value: p.id })));
-    const action = button('Publicar produto', () => publish('product', select.value)); action.disabled = !products.length;
-    action.disabled = true;
-    select.addEventListener('change', () => { action.disabled = !select.value; });
-    const controls = el('div', null, { class: 'publicationControls' });
-    controls.append(select, action); individual.append(controls);
-    const groups = el('div', null, { class: 'publicationGroups' });
-    products.forEach(p => {
-      const links = publicationLinks('product', p.id);
-      if (!links.children.length) return;
-      const group = el('div', null, { class: 'publicationGroup' });
-      group.append(el('b', p.name), links);
-      groups.append(group);
-    });
-    if (groups.children.length) individual.append(groups);
+
   }
   function edit(panel = {}, duplicate = false) {
     const form = el('form', null, { class: 'editorBody panelEditor' });
@@ -207,8 +189,7 @@
     });
     refresh(); showDialog(form);
   }
-  const individual = el('div', null, { id: 'individualPublications', class: 'surface cardPad' });
-  productsPage.append(individual);
+  window.nexPayPublish = publish;
   document.querySelector('#newSalesPanel').addEventListener('click', () => edit());
   document.querySelector('#productsHost').addEventListener('click', e => {
     const action = e.target.closest('[data-action="publish"]');
@@ -228,7 +209,7 @@
       const details = document.querySelector('#orderDetails');
       if (!order || order.status !== 'approved' || ['delivered', 'sending'].includes(order.deliveryStatus) || !document.querySelector('#orderDialog')?.open || details.querySelector('[data-manual-delivery]')) return;
       const deliver = button('Enviar entrega manual', async () => {
-        const messageText = prompt('Mensagem ou conteúdo a enviar ao comprador pelo Discord');
+        const messageText = await window.uiPrompt('Enviar entrega manual', 'Mensagem ou conteúdo a enviar ao comprador pelo Discord');
         if (!messageText?.trim()) return;
         deliver.disabled = true;
         try { await api('/orders/' + encodeURIComponent(orderId) + '/deliver', 'POST', { message: messageText }); deliver.textContent = 'Entrega enviada'; }
