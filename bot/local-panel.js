@@ -14,7 +14,12 @@ function createLocalPanel({ instance, store, reply, callback, editOriginal, v2, 
   const show = (i, title, lines, controls = []) => reply(i, v2(container(text('# ' + title), text(lines || 'Nenhum registro.'), ...controls,
     row(button('nexpay:hub:home', 'Central', '🏠', 1)))));
   const money = n => Number(n || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
-  const orders = () => (store.getState().orders || []).filter(o => o.botInstanceId === instance.id && String(o.ownerDiscordId) === String(instance.ownerDiscordId) && !o.botPlan);
+  const orders = i => {
+    const accountOwner = String(i.member?.user?.id || i.user?.id || '') === String(instance.ownerDiscordId);
+    return (store.getState().orders || []).filter(o => o.botInstanceId === instance.id &&
+      String(o.ownerDiscordId) === String(instance.ownerDiscordId) && !o.botPlan &&
+      (accountOwner || String(o.discordSaleGuildId || '') === String(instance.settings?.guildId || '')));
+  };
   const log = (action, detail) => {
     instance.activityLogs ||= [];
     instance.activityLogs.unshift({ id: crypto.randomBytes(8).toString('hex'), action, detail, at: new Date().toISOString() });
@@ -39,7 +44,7 @@ function createLocalPanel({ instance, store, reply, callback, editOriginal, v2, 
   async function handle(i, id) {
     const action = id.split(':')[2];
     const instanceOwner = String(i.member?.user?.id || i.user?.id || '') === String(instance.ownerDiscordId);
-    const delegated = canManage?.(i) && ['stock', 'logs', 'logconfig', 'logchannel', 'logsave', 'coupons', 'couponnew', 'couponsave', 'coupontoggle'].includes(action);
+    const delegated = canManage?.(i) && ['stock', 'orders', 'payments', 'logs', 'logconfig', 'logchannel', 'logsave', 'coupons', 'couponnew', 'couponsave', 'coupontoggle'].includes(action);
     if (!instanceOwner && !delegated)
       return callback(i, token, 4, { content: 'Acesso exclusivo do proprietário.', flags: 64 });
     const target = id.split(':')[3];
@@ -107,13 +112,13 @@ function createLocalPanel({ instance, store, reply, callback, editOriginal, v2, 
     }
     if (action === 'stock') return show(i, 'Estoque', 'Selecione um produto para importar itens de estoque.', [row(button('nexpay:pm:list:0', 'Gerenciar produtos', '📦', 1))]);
     if (action === 'orders' || action === 'payments') {
-      const list = orders().slice(0, 12);
+      const list = orders(i).slice(0, 12);
       return show(i, action === 'orders' ? 'Pedidos' : 'Pagamentos', list.map(o => '**' + o.id + '** · ' + (o.productName || 'Produto') + ' · ' + money(o.amount) + ' · ' + o.status).join('\n') || 'Nenhum pedido registrado.',
         action === 'payments' ? [row(button('nexpay:local:pix', 'Chave Pix', '💳'))] : []);
     }
     if (action === 'customers') {
       const grouped = new Map();
-      for (const o of orders().filter(o => o.status === 'approved')) {
+      for (const o of orders(i).filter(o => o.status === 'approved')) {
         const key = o.customerDiscordId || o.customerId || o.id;
         const entry = grouped.get(key) || { count: 0, total: 0 };
         entry.count++; entry.total += Number(o.amount || 0); grouped.set(key, entry);
@@ -121,7 +126,7 @@ function createLocalPanel({ instance, store, reply, callback, editOriginal, v2, 
       return show(i, 'Clientes', [...grouped].slice(0, 15).map(([key, v]) => key + ' · ' + v.count + ' compra(s) · ' + money(v.total)).join('\n'));
     }
     if (action === 'reports') {
-      const all = orders(), paid = all.filter(o => o.status === 'approved');
+      const all = orders(i), paid = all.filter(o => o.status === 'approved');
       return show(i, 'Estatísticas', 'Faturamento aprovado: **' + money(paid.reduce((n, o) => n + Number(o.amount || 0), 0)) + '**\nVendas: **' + paid.length + '**\nPendentes: **' + all.filter(o => o.status === 'pending').length + '**');
     }
     if (action === 'logs') {

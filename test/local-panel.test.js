@@ -31,3 +31,23 @@ test('configuração de logs apresenta três seletores de canais', async () => {
   assert.deepEqual(data.components.map(r => r.components[0].type), [8, 8, 8]);
   assert.equal(data.components[0].components[0].default_values[0].id, '22222222222222222');
 });
+
+test('dono do servidor consulta apenas pedidos do servidor sem acessar Pix', async () => {
+  const guildId = '222222222222222222';
+  const instance = { id: 'bot', ownerDiscordId: '111111111111111111', settings: { guildId } };
+  const state = { orders: [
+    { id: 'local', botInstanceId: 'bot', ownerDiscordId: instance.ownerDiscordId, discordSaleGuildId: guildId, status: 'approved', amount: 10 },
+    { id: 'outro', botInstanceId: 'bot', ownerDiscordId: instance.ownerDiscordId, discordSaleGuildId: '333333333333333333' }
+  ] };
+  const panel = createLocalPanel({ instance, store: { getState: () => state }, token: '',
+    canManage: i => i.guild_id === guildId, callback: (i, token, type, data) => data,
+    reply: (i, data) => data, v2: x => x, container: (...x) => x, text: x => x,
+    row: (...x) => x, button: (...x) => x });
+  const interaction = { guild_id: guildId, user: { id: '444444444444444444' } };
+  const result = await panel.handle(interaction, 'nexpay:local:orders');
+  assert.ok(JSON.stringify(result).includes('local'));
+  assert.ok(!JSON.stringify(result).includes('outro'));
+  const denied = await panel.handle(interaction, 'nexpay:local:pix');
+  assert.equal(denied.error, undefined);
+  assert.match(denied.content, /exclusivo/);
+});
