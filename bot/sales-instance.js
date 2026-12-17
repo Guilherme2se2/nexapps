@@ -252,12 +252,15 @@ async function syncCommands(token, applicationId, guildId) {
   if (!/^\d{17,20}$/.test(String(guildId || ''))) return;
   const base = `/applications/${applicationId}/guilds/${guildId}/commands`;
   const commands = [
-    { name: 'painel', description: '⚙️ Abrir a dashboard desta instância' }
+    { name: 'painel', description: '⚙️ Abrir a dashboard desta instância' },
+    { name: 'conectar', description: '🔊 Conectar o bot a um canal de voz', options: [
+      { type: 7, name: 'canal', description: 'Canal de voz', required: true, channel_types: [2] }
+    ] }
   ];
   const current = await discordRequest(token, 'GET', base);
-  const removeRetired = async (items, route, keepPainel = false) => {
+  const removeRetired = async (items, route, keepActive = false) => {
     for (const item of items) {
-      if (!(keepPainel && item.name === 'painel' && (item.type === 1 || item.type === undefined))) {
+      if (!(keepActive && commands.some(c => c.name === item.name) && (item.type === 1 || item.type === undefined))) {
         await discordRequest(token, 'DELETE', `${route}/${item.id}`);
       }
     }
@@ -1229,6 +1232,20 @@ function createSalesInstance({ instance, token, discord, store, createCheckout, 
       }
       if (interaction.type === 2) {
         const command = interaction.data?.name;
+        if (command === 'conectar') {
+          if (!productOwner(interaction)) return productDenied(interaction);
+          const channelId = String(interaction.data?.options?.find(o => o.name === 'canal')?.value || '');
+          if (!/^\d{17,20}$/.test(channelId)) return interactionCallback(interaction, token, 4, { content: 'Selecione um canal de voz válido.', flags: FLAGS_EPHEMERAL });
+          await interactionCallback(interaction, token, 5, { flags: FLAGS_EPHEMERAL });
+          try {
+            const channel = await discord.apiRequest(token, 'GET', '/channels/' + channelId);
+            if (channel.type !== 2 || String(channel.guild_id) !== String(interaction.guild_id)) throw new Error('Canal inválido para este servidor.');
+            await client.connectVoice(interaction.guild_id, channelId);
+            return editOriginal(interaction, token, { content: '🔊 Bot conectado a <#' + channelId + '>.' });
+          } catch (error) {
+            return editOriginal(interaction, token, { content: '⚠️ Não foi possível conectar. Verifique as permissões de acesso e conexão do bot. ' + txt(error.message, 150) });
+          }
+        }
         if (command === 'criarpainel' || command === 'setpainel') return panelCommands.command(interaction, command);
         if (command === 'setproduto') return productOwner(interaction) ? productReply(interaction, productList()) : productDenied(interaction);
         if (command === 'ticket') return chooseTicketCategory(interaction);

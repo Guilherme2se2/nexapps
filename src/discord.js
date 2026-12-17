@@ -150,7 +150,7 @@ async function addGuildRole(token, guildId, userId, roleId) {
 
 /* ------------------------------ Bot (gateway) ------------------------------ */
 
-const INTENTS = 1; // GUILDS; interactions use application commands, not message-content access
+const INTENTS = 1 | 128; // GUILDS and GUILD_VOICE_STATES
 
 async function apiRequest(token, method, route, body, files = []) {
   const serialized = body ? (route.includes('/messages') ? require('./discord-emoji').serialize(token, body) : body) : undefined;
@@ -185,6 +185,9 @@ function createBot({ onReady, onInteraction, onMemberAdd, memberEvents = false, 
   let seq = null;
   let stopped = false;
   let attempts = 0;
+  const voiceAdapters = new Map();
+  const voiceConnections = new Map();
+  let botUserId = null;
   const status = { connected: false, tag: null, guilds: 0, startedAt: null, error: null };
 
   function setPresence() {
@@ -239,6 +242,7 @@ function createBot({ onReady, onInteraction, onMemberAdd, memberEvents = false, 
         seq = null;
         ws.close(4000, 'Reconnect requested');
       } else if (msg.op === 0 && msg.t === 'READY') {
+        botUserId = msg.d.user.id;
         attempts = 0;
         status.connected = true;
         status.error = null;
@@ -248,6 +252,10 @@ function createBot({ onReady, onInteraction, onMemberAdd, memberEvents = false, 
         console.log(`[bot] Conectado como ${status.tag} (${status.guilds} servidor(es)).`);
         setPresence();
         if (typeof onReady === 'function') Promise.resolve().then(() => onReady(msg.d)).catch(error => console.error('[bot] Falha ao inicializar: ' + error.message));
+      } else if (msg.op === 0 && msg.t === 'VOICE_SERVER_UPDATE') {
+        voiceAdapters.get(msg.d.guild_id)?.onVoiceServerUpdate(msg.d);
+      } else if (msg.op === 0 && msg.t === 'VOICE_STATE_UPDATE' && msg.d.user_id === botUserId) {
+        voiceAdapters.get(msg.d.guild_id)?.onVoiceStateUpdate(msg.d);
       } else if (msg.op === 0 && msg.t === 'GUILD_MEMBER_ADD' && memberEvents && typeof onMemberAdd === 'function') {
         Promise.resolve().then(() => onMemberAdd(msg.d)).catch(error => console.error('[bot] Falha no evento de membro: ' + error.message));
       } else if (msg.op === 0 && msg.t === 'INTERACTION_CREATE' && typeof onInteraction === 'function') {
@@ -261,6 +269,9 @@ function createBot({ onReady, onInteraction, onMemberAdd, memberEvents = false, 
     });
 
     ws.on('close', (code) => {
+      for (const connection of voiceConnections.values()) connection.destroy();
+      voiceConnections.clear();
+      voiceAdapters.clear();
       status.connected = false;
       clearInterval(heartbeat);
       if (stopped) return;
@@ -283,6 +294,35 @@ function createBot({ onReady, onInteraction, onMemberAdd, memberEvents = false, 
   }
 
   return {
+    async connectVoice(guildId, channelId) {
+      if (!status.connected || !botUserId) throw new Error('Gateway desconectado.');
+      const { joinVoiceChannel, entersState, VoiceConnectionStatus } = require('@discordjs/voice');
+      voiceConnections.get(guildId)?.destroy();
+      const connection = joinVoiceChannel({
+        guildId, channelId, group: botUserId, selfDeaf: true, selfMute: true,
+        adapterCreator(methods) {
+          voiceAdapters.set(guildId, methods);
+          return {
+            sendPayload(payload) {
+              if (!ws || ws.readyState !== 1) return false;
+              ws.send(JSON.stringify(payload));
+              return true;
+            },
+            destroy() { if (voiceAdapters.get(guildId) === methods) voiceAdapters.delete(guildId); }
+          };
+        }
+      });
+      voiceConnections.set(guildId, connection);
+      connection.on('error', error => console.warn('[voz] ' + error.message));
+      connection.on(VoiceConnectionStatus.Destroyed, () => {
+        if (voiceConnections.get(guildId) === connection) voiceConnections.delete(guildId);
+      });
+      try { await entersState(connection, VoiceConnectionStatus.Ready, 15000); }
+      catch (error) {
+        if (connection.state.status !== VoiceConnectionStatus.Destroyed) connection.destroy();
+        throw new Error('Não foi possível conectar ao canal de voz.');
+      }
+    },
     start() {
       if (!configured) {
         status.error = instanceToken ? 'Token de bot não configurado.' : 'DISCORD_TOKEN/CLIENT_ID não configurados.';
@@ -291,7 +331,7 @@ function createBot({ onReady, onInteraction, onMemberAdd, memberEvents = false, 
       }
       connect();
     },
-    stop() { stopped = true; status.connected = false; clearInterval(heartbeat); clearTimeout(reconnectTimer); if (ws) ws.close(); },
+    stop() { stopped = true; status.connected = false; for (const connection of voiceConnections.values()) connection.destroy(); voiceConnections.clear(); clearInterval(heartbeat); clearTimeout(reconnectTimer); if (ws) ws.close(); },
     status: () => ({ ...status, configured })
   };
 }
