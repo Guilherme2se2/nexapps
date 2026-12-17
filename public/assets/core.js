@@ -275,12 +275,8 @@ export function sparkline(values, { w = 84, h = 30 } = {}) {
   const pts = vals.map((v, i) => [i * step, h - ((v - min) / span) * (h - 6) - 3]);
   const line = pts.map((p, i) => `${i ? 'L' : 'M'}${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join(' ');
   const area = `${line} L ${w} ${h} L 0 ${h} Z`;
-  const gid = `sg${Math.random().toString(36).slice(2, 8)}`;
   return `<svg class="spark" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none">
-    <defs><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="rgba(0,229,138,.34)"/><stop offset="100%" stop-color="rgba(0,229,138,0)"/>
-    </linearGradient></defs>
-    <path class="area" d="${area}" fill="url(#${gid})"/>
+    <path class="area" d="${area}" fill="none"/>
     <path class="line" d="${line}"/>
   </svg>`;
 }
@@ -313,9 +309,6 @@ export function renderChart(container, { labels, current, previous, formatter = 
 
     container.innerHTML =
       `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">
-        <defs><linearGradient id="areaFill" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stop-color="rgba(0,229,138,.28)"/><stop offset="100%" stop-color="rgba(0,229,138,0)"/>
-        </linearGradient></defs>
         <g class="chart-grid">${grid}</g>
         ${prevPts ? `<path class="chart-line prev" d="${path(prevPts)}"/>` : ''}
         <path class="chart-area" d="${area}"/>

@@ -31,14 +31,14 @@
   right: 4px;
   width: 24px;
   height: 26px;
-  border: 1px solid var(--line, var(--border-soft, #303934));
-  background: var(--side, var(--sidebar, #111512));
+  border: 1px solid var(--line, var(--border-soft, var(--np-border)));
+  background: var(--side, var(--sidebar, var(--np-surface)));
 }
 .collapsed .sidebar .sidebarToggle svg, .collapsed .sidebar .sidebarToggle i {
   transform: rotate(180deg);
 }
 .sidebar .sb-collapse:focus-visible, .sidebar .sidebarToggle:focus-visible {
-  outline: 2px solid var(--green, #20d990);
+  outline: 2px solid var(--green, var(--np-border));
   outline-offset: 2px;
 }
 @media (max-width: 900px) {

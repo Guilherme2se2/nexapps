@@ -1,7 +1,7 @@
 :root {
   color-scheme: dark;
-  --bg: #0c0d0f; --side: #101114; --surface: #141619; --hover: #202328;
-  --line: #292c31; --green: #19d995; --text: #f4f5f6; --muted: #a0a4ad;
+  --bg: var(--np-bg); --side: var(--np-surface); --surface: var(--np-surface); --hover: var(--np-hover);
+  --line: var(--np-border); --green: var(--np-green); --text: var(--np-text); --muted: var(--np-muted);
   --font: "Inter", "Geist", system-ui, sans-serif;
 }
 body { background: var(--bg); }
@@ -10,36 +10,36 @@ body { background: var(--bg); }
 .brandRow { border-color: var(--line); }
 .brandName { font-size: 16px; letter-spacing: -.045em; }
 .instanceBox { padding: 16px 12px; border-color: var(--line); }
-.instanceLabel, .groupLabel { color: #898e98; font-size: 11px; letter-spacing: .025em; text-transform: none; }
-.instanceSelect { background: #191b20; border-color: #30333a; }
+.instanceLabel, .groupLabel { color: var(--np-muted); font-size: 11px; letter-spacing: .025em; text-transform: none; }
+.instanceSelect { background: var(--np-elevated); border-color: var(--np-border); }
 #connectionPill, #instanceStatus { display: none !important; }
 .listRow:has(#settingsBotStatus) { display: none; }
-.botAvatar { background: #19362d; color: var(--green); }
+.botAvatar { background: var(--np-elevated); color: var(--green); }
 .botAvatar img { width: 100%; height: 100%; object-fit: cover; border-radius: inherit; }
 .navScroll { padding: 10px 12px; }
-.navScroll, .drawerBody { scrollbar-width: thin; scrollbar-color: #383b42 transparent; }
+.navScroll, .drawerBody { scrollbar-width: thin; scrollbar-color: var(--np-border) transparent; }
 .navScroll::-webkit-scrollbar, .drawerBody::-webkit-scrollbar { width: 6px; }
-.navScroll::-webkit-scrollbar-thumb, .drawerBody::-webkit-scrollbar-thumb { background: #383b42; border-radius: 8px; }
+.navScroll::-webkit-scrollbar-thumb, .drawerBody::-webkit-scrollbar-thumb { background: var(--np-bg); border-radius: 8px; }
 .navGroup { margin: 4px 0 16px; }
 .groupLabel { padding: 8px 10px; font-weight: 600; }
-.navLink { position: relative; min-height: 38px; padding: 8px 11px; color: #b8bbc3; font-size: 13px; border-radius: 8px; }
-.navIcon { color: #969ca7; width: 17px; height: 17px; stroke-width: 1.8; }
-.navLink.active { color: #a2f4cf; background: #173126; }
+.navLink { position: relative; min-height: 38px; padding: 8px 11px; color: var(--np-muted); font-size: 13px; border-radius: 8px; }
+.navIcon { color: var(--np-muted); width: 17px; height: 17px; stroke-width: 1.8; }
+.navLink.active { color: var(--np-green); background: var(--np-elevated); }
 .navLink.active::before { content: ""; position: absolute; left: -12px; top: 8px; bottom: 8px; width: 3px; background: var(--green); border-radius: 4px; }
 .navLink.active .navIcon { color: var(--green); }
 .sideFoot { border-color: var(--line); }
 .userMeta b { font-size: 13px; } .userMeta span, .backLink { font-size: 11px; }
-.topbar { height: 64px; background: #101114ed; border-color: var(--line); padding: 0 28px; }
+.topbar { height: 64px; background: var(--np-surface); border-color: var(--line); padding: 0 28px; }
 .crumb { font-size: 13px; } .crumb b { font-size: 14px; }
 .topActions { gap: 8px; }
 .button, .control, .searchBox input, .filters input, .filters select {
-  border-color: var(--line); border-radius: 8px; background-color: #17191d;
+  border-color: var(--line); border-radius: 8px; background-color: var(--np-elevated);
 }
 .button { min-height: 38px; padding: 8px 12px; font-size: 13px; font-weight: 600; color: var(--text); }
-.button.primary { background: var(--green); border-color: var(--green); color: #082318; }
-.button.primary:hover { background: #45e4aa; }
-.button:hover, .smallIcon:hover { background: #25282e; border-color: #41454d; }
-.button.primary:hover { background: #45e4aa; }
+.button.primary { background: var(--green); border-color: var(--green); color: var(--np-green); }
+.button.primary:hover { background: var(--np-green); }
+.button:hover, .smallIcon:hover { background: var(--np-hover); border-color: var(--np-border); }
+.button.primary:hover { background: var(--np-green); }
 .content { padding: 32px clamp(18px, 3vw, 42px) 64px; max-width: 1700px; margin: 0 auto; }
 .pageHeader { align-items: center; margin-bottom: 24px; }
 .pageHeader h1 { font-size: clamp(26px, 2.5vw, 34px); font-weight: 700; letter-spacing: -.055em; }
@@ -54,7 +54,7 @@ body { background: var(--bg); }
 .filters { gap: 8px; margin-bottom: 16px; }
 .filters input, .filters select, .control { min-height: 38px; font-size: 13px; }
 .table { font-size: 13px; }
-.table th { color: var(--muted); font-size: 12px; font-weight: 600; background: #191b1f; }
+.table th { color: var(--muted); font-size: 12px; font-weight: 600; background: var(--np-elevated); }
 .table td { border-color: var(--line); height: 56px; }
 .badge { font-size: 12px; }
 .metricGrid { gap: 12px; }
@@ -62,19 +62,19 @@ body { background: var(--bg); }
 .metric strong { font-size: 24px; letter-spacing: -.04em; }
 .metric span { color: var(--muted); font-size: 13px; }
 .listRow { border-color: var(--line); }
-.field label { color: #d3d5db; font-size: 13px; }
-.field input, .field select, .field textarea { background: #111316; border-color: var(--line); font-size: 14px; }
+.field label { color: var(--np-muted); font-size: 13px; }
+.field input, .field select, .field textarea { background: var(--np-elevated); border-color: var(--line); font-size: 14px; }
 .editorHead, .editorFoot, .panelEditorHeading { border-color: var(--line); }
-#productEditor { background: var(--surface); border-color: #35383f; }
+#productEditor { background: var(--surface); border-color: var(--np-border); }
 #productEditor .editorTabs, #productEditor .editorPreview, #productEditor .previewCard,
-#productEditor .field input, #productEditor .field select, #productEditor .field textarea { background: #111316; border-color: var(--line); }
-#productEditor .editorTab.active { background: #193228; color: #91f0c3; }
+#productEditor .field input, #productEditor .field select, #productEditor .field textarea { background: var(--np-elevated); border-color: var(--line); }
+#productEditor .editorTab.active { background: var(--np-elevated); color: var(--np-green); }
 .panelEditorFooter { background: var(--surface); border-color: var(--line); }
-.panelFieldGrid .control, .panelPreview { background: #111316; border-color: var(--line); }
+.panelFieldGrid .control, .panelPreview { background: var(--np-elevated); border-color: var(--line); }
 .catalogCount { display: inline-flex; vertical-align: middle; margin-left: 10px; padding: 3px 9px; border: 1px solid var(--line); border-radius: 999px; font-size: 13px; color: var(--muted); letter-spacing: 0; }
 .catalogMetrics { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 12px; margin-bottom: 24px; }
 .catalogMetric { display: flex; align-items: center; gap: 12px; padding: 16px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; min-width: 0; }
-.catalogMetric > span { display: grid; place-items: center; width: 36px; height: 36px; flex: none; background: #202328; border-radius: 9px; color: #b7bdc7; }
+.catalogMetric > span { display: grid; place-items: center; width: 36px; height: 36px; flex: none; background: var(--np-surface); border-radius: 9px; color: var(--np-muted); }
 .catalogMetric svg, .catalogEmpty svg { width: 18px; height: 18px; }
 .catalogMetric small, .catalogMetric b { display: block; }
 .catalogMetric small { color: var(--muted); font-size: 12px; }
@@ -84,34 +84,34 @@ body { background: var(--bg); }
 .catalogTabs button.active { color: var(--text); border-color: var(--green); }
 [data-view="products"] .catalogToolbar { margin-bottom: 16px; gap: 8px; }
 [data-view="products"] .catalogToolbar .control, [data-view="products"] .searchBox input { height: 40px; font-size: 13px; }
-[data-view="products"] .viewSwitch { border-radius: 8px; background: #17191d; }
-#bulkToolbar { padding: 10px 12px; background: #19261f; border: 1px solid #294435; border-radius: 10px; }
+[data-view="products"] .viewSwitch { border-radius: 8px; background: var(--np-surface); }
+#bulkToolbar { padding: 10px 12px; background: var(--np-surface); border: 1px solid var(--np-border); border-radius: 10px; }
 #bulkToolbar .selectAll { display: none; }
 .catalogTable { overflow: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; }
 .catalogTable table { border-collapse: collapse; width: 100%; text-align: left; }
 .catalogTable th { height: 42px; padding: 0 12px; }
 .catalogTable td { height: 72px; padding: 10px 12px; }
-.catalogTable tr:hover td { background: #191b20; }
+.catalogTable tr:hover td { background: var(--np-hover); }
 .catalogCell { display: flex; align-items: center; gap: 12px; min-width: 190px; }
 .catalogCell > span:last-child { min-width: 0; }
 .catalogCell b, .catalogCell small { display: block; }
 .catalogCell b { font-size: 14px; color: var(--text); }
 .catalogCell small { max-width: 240px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); font-size: 12px; }
-.catalogImage { display: grid; place-items: center; flex: none; width: 42px; height: 42px; overflow: hidden; border-radius: 9px; background: #202328; color: var(--muted); border: 1px solid var(--line); }
+.catalogImage { display: grid; place-items: center; flex: none; width: 42px; height: 42px; overflow: hidden; border-radius: 9px; background: var(--np-surface); color: var(--muted); border: 1px solid var(--line); }
 .catalogImage img { width: 100%; height: 100%; object-fit: cover; }
 .catalogImage svg { width: 20px; height: 20px; }
 .catalogActions { display: flex; align-items: center; gap: 6px; }
 .catalogActions .button { min-height: 34px; padding: 6px 9px; }
-.smallIcon { width: 34px; height: 34px; border: 1px solid var(--line); border-radius: 8px; background: #191b20; display: inline-grid; place-items: center; cursor: pointer; color: var(--muted); }
+.smallIcon { width: 34px; height: 34px; border: 1px solid var(--line); border-radius: 8px; background: var(--np-surface); display: inline-grid; place-items: center; cursor: pointer; color: var(--muted); }
 .smallIcon svg, .catalogActions svg { width: 16px; height: 16px; }
 .catalogBadge, .catalogStock { display: inline-flex; align-items: center; padding: 3px 8px; border: 1px solid var(--line); border-radius: 999px; font-size: 12px; color: var(--muted); }
-.catalogBadge.active { color: #72e5ac; background: #163024; border-color: #254733; }
-.catalogStock.low { color: #f3c574; background: #2c2518; }
-.catalogStock.out { color: #ff9999; background: #311e22; }
+.catalogBadge.active { color: var(--np-green); background: var(--np-elevated); border-color: var(--np-border); }
+.catalogStock.low { color: var(--np-danger); background: var(--np-surface); }
+.catalogStock.out { color: var(--np-danger); background: var(--np-surface); }
 .priceCell { font-weight: 600; color: var(--text); }
 .premiumGrid { display: grid; grid-template-columns: repeat(auto-fill,minmax(245px,1fr)); gap: 12px; }
 .premiumProduct { border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: var(--surface); }
-.cardTop { position: relative; display: flex; justify-content: space-between; align-items: flex-start; padding: 14px; background: #191b20; }
+.cardTop { position: relative; display: flex; justify-content: space-between; align-items: flex-start; padding: 14px; background: var(--np-surface); }
 .cardTop .catalogImage { width: 64px; height: 64px; }
 .cardTop .productCheck { position: absolute; top: 10px; left: 10px; z-index: 1; }
 .cardTop .catalogImage { margin-left: 16px; }
@@ -122,10 +122,10 @@ body { background: var(--bg); }
 .catalogEmpty { display: flex; align-items: center; justify-content: center; flex-direction: column; min-height: 240px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); text-align: center; padding: 24px; }
 .catalogEmpty > svg { width: 28px; height: 28px; color: var(--green); }
 .catalogEmpty h2 { margin: 12px 0 2px; font-size: 19px; } .catalogEmpty p { color: var(--muted); margin: 0 0 14px; }
-.catalogMenu { position: fixed; width: 210px; padding: 5px; z-index: 50; background: #1b1d22; border: 1px solid #363941; border-radius: 10px; box-shadow: 0 8px 24px #0005; }
+.catalogMenu { position: fixed; width: 210px; padding: 5px; z-index: 50; background: var(--np-surface); border: 1px solid var(--np-border); border-radius: 10px; box-shadow: var(--np-shadow); }
 .catalogMenu button { display: flex; align-items: center; gap: 9px; width: 100%; padding: 8px; border: 0; border-radius: 6px; text-align: left; background: transparent; color: var(--text); font-size: 13px; cursor: pointer; }
-.catalogMenu button:hover, .catalogMenu button:focus-visible { background: #292c32; }
-.catalogMenu button.danger { color: #ff9999; }
+.catalogMenu button:hover, .catalogMenu button:focus-visible { background: var(--np-hover); }
+.catalogMenu button.danger { color: var(--np-danger); }
 .catalogMenu svg { width: 16px; height: 16px; color: var(--muted); }
 .publicationDrawer { position: fixed; inset: 0 0 0 auto; margin: 0; width: min(430px,100%); max-width: 100%; height: 100dvh; max-height: 100dvh; padding: 0; border: 0; border-left: 1px solid var(--line); border-radius: 0; color: var(--text); }
 .publicationDrawer[open] { display: flex; flex-direction: column; animation: drawerIn 180ms ease both; }
@@ -143,7 +143,7 @@ body { background: var(--bg); }
 .dialogActions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 18px; }
 .toast { border-radius: 10px; font-size: 13px; }
 .catalogSkeleton { display: grid; gap: 10px; }
-.catalogSkeleton span { height: 70px; border-radius: 10px; background: #1b1d22; animation: skeletonPulse 1.4s ease-in-out infinite alternate; }
+.catalogSkeleton span { height: 70px; border-radius: 10px; background: var(--np-surface); animation: skeletonPulse 1.4s ease-in-out infinite alternate; }
 @keyframes skeletonPulse { to { opacity: .45; } }
 #productEditor .editorFoot { position: sticky; bottom: -24px; background: var(--surface); padding: 14px 0; z-index: 1; }
 .previewMedia { display: block; width: 100%; max-height: 150px; object-fit: cover; border-radius: 6px; margin-top: 10px; }

@@ -1,39 +1,40 @@
 <!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Dashboard · Nex Pay</title><link rel="icon" href="/assets/n.svg"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-*{box-sizing:border-box}:root{color-scheme:dark;--bg:#080b09;--panel:#0e1410;--line:#ffffff14;--muted:#9aa69e;--green:#31df91;--font:"Geist","Inter",system-ui,sans-serif}
-body{margin:0;min-height:100vh;background:var(--bg);color:#f0f5f2;font:14px/1.5 var(--font)}
+*{box-sizing:border-box}:root{color-scheme:dark;--bg:var(--np-bg);--panel:var(--np-surface);--line:var(--np-border);--muted:var(--np-muted);--green:var(--np-green);--font:"Geist","Inter",system-ui,sans-serif}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--np-text);font:14px/1.5 var(--font)}
 a{color:inherit;text-decoration:none}.shell{width:min(1080px,calc(100% - 40px));margin:auto}
 .top{height:66px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line)}
 .brand{display:flex;align-items:center;gap:9px;font-weight:700}.brand img{width:29px}
-.nav{display:flex;align-items:center;gap:8px}.nav a{padding:8px 12px;border:1px solid transparent;border-radius:9px;font-size:12px;color:#bac5be;transition:background .17s,color .17s,border-color .17s}
-.nav a:first-child{color:#e8f2ec;background:#ffffff08;border-color:var(--line)}
-.nav a:first-child:hover{background:#ffffff10}
-.nav .bots:hover{color:#d9eaff;background:#2563eb24;border-color:#3b82f680;box-shadow:0 0 0 2px #2563eb12}
+.nav{display:flex;align-items:center;gap:8px}.nav a{padding:8px 12px;border:1px solid transparent;border-radius:9px;font-size:12px;color:var(--np-muted);transition:background .17s,color .17s,border-color .17s}
+.nav a:first-child{color:var(--np-text);background:var(--np-surface);border-color:var(--line)}
+.nav a:first-child:hover{background:var(--np-hover)}
+.nav .bots:hover{color:var(--np-text);background:var(--np-hover);border-color:var(--np-border);box-shadow:var(--np-shadow)}
 main{padding:46px 0}.welcome{padding:26px 0 25px;border-bottom:1px solid var(--line)}
-.kicker{font-size:11px;color:#83dcb0;letter-spacing:.12em;text-transform:uppercase;font-weight:700}
+.kicker{font-size:11px;color:var(--np-muted);letter-spacing:.12em;text-transform:uppercase;font-weight:700}
 h1{font-size:32px;line-height:1.15;letter-spacing:-.045em;margin:8px 0}.lead{margin:0;color:var(--muted);font-size:13px}
 .summary{margin-top:22px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:11px}
-.tile{padding:14px 16px;border:1px solid var(--line);border-radius:11px;background:#ffffff03}
+.tile{padding:14px 16px;border:1px solid var(--line);border-radius:11px;background:var(--np-surface)}
 .tile-label{color:var(--muted);font-size:11px}.tile-value{display:block;margin-top:4px;font-size:22px;font-weight:650;letter-spacing:-.04em}
 .body-grid{margin-top:28px;display:grid;grid-template-columns:1.6fr 1fr;gap:14px}
-.panel{padding:18px;border:1px solid var(--line);border-radius:12px;background:linear-gradient(145deg,#0f1511,#0b100d)}
+.panel{padding:18px;border:1px solid var(--line);border-radius:12px;background:var(--np-surface)}
 .panel-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:13px}
 h2{font-size:14px;margin:0;font-weight:650}.subtle{font-size:11px;color:var(--muted)}
-.bot-row{display:flex;align-items:center;gap:11px;padding:11px 0;border-top:1px solid #ffffff0d}
-.bot-avatar{width:34px;height:34px;display:grid;place-items:center;flex:none;border:1px solid #37df9330;border-radius:10px;background:#12251b;color:#80edb7;font-weight:700}
-.bot-info{min-width:0;flex:1}.bot-name{font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.bot-id{font:10px ui-monospace,Consolas,monospace;color:#76837b;margin-top:2px}
+.bot-row{display:flex;align-items:center;gap:11px;padding:11px 0;border-top:1px solid var(--np-border)}
+.bot-avatar{width:34px;height:34px;display:grid;place-items:center;flex:none;border:1px solid var(--np-border);border-radius:10px;background:var(--np-elevated);color:var(--np-muted);font-weight:700}
+.bot-info{min-width:0;flex:1}.bot-name{font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.bot-id{font:10px ui-monospace,Consolas,monospace;color:var(--np-muted);margin-top:2px}
 .manage{flex:none;padding:6px 9px;font-size:10px}
-.badge{color:#aab7af;font-size:10px;white-space:nowrap}.badge i{display:inline-block;width:6px;height:6px;border-radius:50%;background:#77837b;margin-right:5px}.badge.online{color:#8ee8b8}.badge.online i{background:var(--green)}
-.actions{display:flex;gap:8px;flex-wrap:wrap}.btn{display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:7px 11px;border:1px solid var(--line);border-radius:9px;background:#ffffff06;color:#e2eae5;font-size:11px;font-weight:650;transition:.17s}
-.btn:hover{background:#ffffff0c;border-color:#ffffff2e}.btn.primary{background:#24d987;color:#06170f;border-color:#24d987}.btn.primary:hover{background:#46e7a0}
+.badge{color:var(--np-muted);font-size:10px;white-space:nowrap}.badge i{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--np-surface);margin-right:5px}.badge.online{color:var(--np-green)}.badge.online i{background:var(--green)}
+.actions{display:flex;gap:8px;flex-wrap:wrap}.btn{display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:7px 11px;border:1px solid var(--line);border-radius:9px;background:var(--np-elevated);color:var(--np-text);font-size:11px;font-weight:650;transition:.17s}
+.btn:hover{background:var(--np-hover);border-color:var(--np-border)}.btn.primary{background:var(--np-green);color:var(--np-green);border-color:var(--np-border)}.btn.primary:hover{background:var(--np-green)}
 .empty{padding:17px 0 4px;color:var(--muted);font-size:12px}
 .callout{display:flex;flex-direction:column;align-items:flex-start;gap:12px}.callout p{margin:0;color:var(--muted);font-size:12px}
-.loading{color:var(--muted);font-size:12px;padding:20px 0}.error{color:#ffadad}
+.loading{color:var(--muted);font-size:12px;padding:20px 0}.error{color:var(--np-danger)}
 @media(max-width:900px){.summary{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:700px){.shell{width:calc(100% - 28px)}main{padding-top:30px}.body-grid{grid-template-columns:1fr}.summary{gap:7px}.tile{padding:11px 10px}.tile-label{font-size:10px}.tile-value{font-size:19px}}
 @media(max-width:420px){.summary{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:420px){.top{height:auto;min-height:64px;gap:8px}.nav{gap:3px}.nav a{padding:7px 8px;font-size:11px}.brand{font-size:13px;gap:6px}.brand img{width:25px}}
 </style><link rel="stylesheet" href="/assets/mobile.css">
+<link rel="stylesheet" href="/assets/dashboard-theme.css">
 </head>
 <body class="customerPage"><div class="shell"><header class="top"><a class="brand" href="/dashboard"><img src="/assets/n.svg" alt="">Nex Pay</a><nav class="nav" aria-label="Navegação principal"><a href="/dashboard">Dashboard</a><a class="bots" href="/meusbots">Meus Bots</a></nav></header>
 <main><section class="welcome"><span class="kicker">Área do cliente</span><h1 id="greeting">Seu dashboard</h1><p class="lead">Acompanhe suas instâncias e gerencie seus bots Discord.</p></section>

@@ -133,7 +133,7 @@ export async function settings(el) {
     const s = data.settings.appearance;
     const theme = h('select', { class: 'input' }, h('option', { value: 'dark', text: 'Escuro (padrão)' }), h('option', { value: 'midnight', text: 'Meia-noite' }));
     theme.value = s.theme === 'midnight' ? 'midnight' : 'dark';
-    const accent = h('input', { class: 'input', type: 'color', value: s.accent || '#00E58A', style: 'height:42px;padding:4px' });
+    const accent = h('input', { class: 'input', type: 'color', value: s.accent || '#34D399', style: 'height:42px;padding:4px' });
     accent.addEventListener('input', () => applyAccent(accent.value));
     const density = h('select', { class: 'input' }, h('option', { value: 'comfortable', text: 'Confortável' }), h('option', { value: 'compact', text: 'Compacta' }));
     density.value = s.density || 'comfortable';
@@ -144,7 +144,7 @@ export async function settings(el) {
         h('div', { class: 'row row-2' },
           field({ label: 'Tema', input: theme }),
           field({ label: 'Densidade', input: density })),
-        field({ label: 'Cor de destaque', input: accent, hint: 'Aplicada em botões, gráficos e realces' }),
+        field({ label: 'Cor de destaque', input: accent, hint: 'Aplicada em botões e realces' }),
         h('div', { class: 'flex between', style: 'padding:6px 0 12px' },
           h('span', { style: 'font-size:13.5px', text: 'Menu lateral recolhido' }),
           switchControl({ checked: collapsedState.v, onChange: (v) => { collapsedState.v = v; } })),
