@@ -12,6 +12,7 @@ body { background: var(--bg); }
 .instanceBox { padding: 16px 12px; border-color: var(--line); }
 .instanceLabel, .groupLabel { color: #898e98; font-size: 11px; letter-spacing: .025em; text-transform: none; }
 .instanceSelect { background: #191b20; border-color: #30333a; }
+#connectionPill:empty, #instanceStatus:empty, #settingsBotStatus:empty { display: none; }
 .botAvatar { background: #19362d; color: var(--green); }
 .botAvatar img { width: 100%; height: 100%; object-fit: cover; border-radius: inherit; }
 .navScroll { padding: 10px 12px; }
