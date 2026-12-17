@@ -252,29 +252,17 @@ async function syncCommands(token, applicationId, guildId) {
   if (!/^\d{17,20}$/.test(String(guildId || ''))) return;
   const base = `/applications/${applicationId}/guilds/${guildId}/commands`;
   const commands = [
-    { name: 'ticket', description: '🎫 Abrir um atendimento privado' },
-    { name: 'painel', description: '⚙️ Abrir a dashboard desta instância' },
-    { name: 'compras', description: '🛍️ Consultar suas compras nesta loja' },
-    { name: 'pedido', description: '🔎 Consultar um pedido seu', options: [
-      { type: 3, name: 'id', description: '🧾 ID do pedido', required: true, max_length: 80 }
-    ] },
-    { name: 'perfil', description: '👤 Ver seu perfil de compras nesta loja' },
-    { name: 'ranking', description: '🏆 Ver o ranking de clientes da loja' },
-    { name: 'botinfo', description: '🤖 Ver informações desta instância' },
-    { name: 'ping', description: '🏓 Verificar se o bot está respondendo' },
-    { name: 'ajuda', description: '📚 Ver comandos e recursos disponíveis' }
+    { name: 'painel', description: '⚙️ Abrir a dashboard desta instância' }
   ];
   const current = await discordRequest(token, 'GET', base);
-  const retired = new Set(['loja', 'vendas', 'config', 'produto', 'criarpainel', 'setpainel', 'setproduto',
-    'estoque', 'cupom', 'pedidos', 'pagamentos', 'personalizar', 'logs']);
-  const removeRetired = async (items, route) => {
+  const removeRetired = async (items, route, keepPainel = false) => {
     for (const item of items) {
-      if (retired.has(item.name) && (item.type === 1 || item.type === undefined)) {
+      if (!(keepPainel && item.name === 'painel' && (item.type === 1 || item.type === undefined))) {
         await discordRequest(token, 'DELETE', `${route}/${item.id}`);
       }
     }
   };
-  await removeRetired(current, base);
+  await removeRetired(current, base, true);
   const globalBase = `/applications/${applicationId}/commands`;
   if (base !== globalBase) await removeRetired(await discordRequest(token, 'GET', globalBase), globalBase);
   for (const command of commands) {
@@ -327,8 +315,6 @@ function createSalesInstance({ instance, token, discord, store, createCheckout, 
     const texts = parts.filter(c => c.type === 10).map(c => c.content);
     const title = (texts.shift() || 'Nex Pay').replace(/^#+\s*/, '').slice(0, 256);
     const components = parts.filter(c => c.type === 1).slice(0, 4);
-    if (!data.hideNavigation && !components.some(r => r.components?.some(c => c.custom_id === 'nexpay:hub:home')))
-      components.push(row(button('nexpay:hub:home', 'Central da loja', '🏠', 1)));
     return interactionCallback(interaction, token, type, {
       embeds: [{ title, description: texts.join('\n\n').slice(0, 4096) || undefined, color: 0x20d990, footer: { text: 'Nex Pay • Central da loja' } }],
       components, flags: type === 4 ? FLAGS_EPHEMERAL : 0

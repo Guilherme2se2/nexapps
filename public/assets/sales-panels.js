@@ -40,11 +40,18 @@
     } catch (error) { host.textContent = error.message; }
   }
   function publicationLinks(kind, id) {
-    const list = el('div');
+    const list = el('div', null, { class: 'publicationLinks' });
+    const seen = new Set();
     publications.filter(p => p.kind === kind && p.targetId === id).forEach(p => {
+      const key = [p.guildId, p.channelId, p.messageId].join('/');
+      if (seen.has(key)) return;
+      seen.add(key);
       const line = el('div', null, { class: 'statusText' });
-      line.append(el('a', 'Abrir publicação', { href: 'https://discord.com/channels/' + p.guildId + '/' + p.channelId + '/' + p.messageId, target: '_blank', rel: 'noopener' }));
-      if (p.error) line.append(' · Falha na última atualização: ' + p.error);
+      line.append(el('a', 'Canal ' + p.channelId + ' · Abrir no Discord', { href: 'https://discord.com/channels/' + p.guildId + '/' + p.channelId + '/' + p.messageId, target: '_blank', rel: 'noopener' }));
+      if (p.error) {
+        const warning = el('span', ' · Atualização falhou', { title: String(p.error) });
+        line.append(warning);
+      }
       list.append(line);
     });
     return list;
@@ -108,7 +115,15 @@
     select.addEventListener('change', () => { action.disabled = !select.value; });
     const controls = el('div', null, { class: 'publicationControls' });
     controls.append(select, action); individual.append(controls);
-    products.forEach(p => { const links = publicationLinks('product', p.id); if (links.children.length) { individual.append(el('b', p.name), links); } });
+    const groups = el('div', null, { class: 'publicationGroups' });
+    products.forEach(p => {
+      const links = publicationLinks('product', p.id);
+      if (!links.children.length) return;
+      const group = el('div', null, { class: 'publicationGroup' });
+      group.append(el('b', p.name), links);
+      groups.append(group);
+    });
+    if (groups.children.length) individual.append(groups);
   }
   function edit(panel = {}, duplicate = false) {
     const form = el('form', null, { class: 'editorBody panelEditor' });
