@@ -13,6 +13,7 @@
 @media(max-width:520px){.pageHeader{flex-direction:column}.headerActions{width:100%;justify-content:flex-start}.headerActions .button.primary{margin-left:auto}.toolbar{align-items:stretch}.searchBox{max-width:none;min-width:100%}.toolbar>.control{flex:1}.metricGrid{gap:7px}.metric{padding:11px}.metric strong{font-size:17px}.fieldGrid{grid-template-columns:1fr}.field.full{grid-column:auto}.editorHead,.editorBody{padding:13px}.editorFoot{align-items:stretch;flex-direction:column}.editorFoot .right .button{flex:1}.chartBars{gap:5px;height:130px}.filters{flex-wrap:wrap}.filters input{min-width:100%}.filters select{flex:1}}
 </style>
 <link rel="stylesheet" href="/assets/catalog-workspace.css">
+<link rel="stylesheet" href="/assets/product-editor.css">
 </head>
 <body>
 <div class="app" id="app">
@@ -43,13 +44,30 @@
     </main>
   </div>
 </div>
-<dialog class="editor" id="productEditor"><form id="productForm"><div class="editorHead"><h2 id="editorTitle">Criar produto</h2><button class="smallIcon" type="button" data-close="productEditor" aria-label="Fechar"><i data-lucide="x"></i></button></div><div class="editorBody"><div class="editorTabs" role="tablist"><button class="editorTab active" type="button" data-tab="general">Informações gerais</button><button class="editorTab" type="button" data-tab="pricing">Preços</button><button class="editorTab" type="button" data-tab="stock">Estoque</button><button class="editorTab" type="button" data-tab="delivery">Entrega</button><button class="editorTab" type="button" data-tab="custom">Personalização</button><button class="editorTab" type="button" data-tab="advanced">Avançado</button></div>
+<dialog class="editor" id="productEditor" aria-labelledby="editorTitle">
+  <form id="productForm" novalidate>
+    <div class="editorHead">
+      <div class="editorHeading"><span class="editorGlyph"><i data-lucide="package-plus"></i></span>
+        <div><h2 id="editorTitle">Criar produto</h2><p>Configure o produto da sua loja Discord.</p></div>
+      </div>
+      <button class="smallIcon" type="button" data-close="productEditor" aria-label="Fechar"><i data-lucide="x"></i></button>
+    </div>
+    <div class="editorBody">
+      <div class="editorTabs" aria-label="Seções do produto">
+        <button class="editorTab active" type="button" data-tab="general"><i data-lucide="file-text"></i>Informações gerais</button>
+        <button class="editorTab" type="button" data-tab="pricing"><i data-lucide="tag"></i>Preços</button>
+        <button class="editorTab" type="button" data-tab="stock"><i data-lucide="boxes"></i>Estoque</button>
+        <button class="editorTab" type="button" data-tab="delivery"><i data-lucide="send"></i>Entrega</button>
+        <button class="editorTab" type="button" data-tab="custom"><i data-lucide="palette"></i>Personalização</button>
+        <button class="editorTab" type="button" data-tab="advanced"><i data-lucide="sliders-horizontal"></i>Status</button>
+      </div>
   <section class="editorPanel" data-editor-panel="general"><div class="fieldGrid"><div class="field"><label for="editName">Nome</label><input id="editName" maxlength="100" required></div><div class="field"><label for="editCategory">Categoria</label><input id="editCategory" maxlength="64" placeholder="Ex.: Acessos"></div><div class="field full"><label for="editDescription">Descrição</label><textarea id="editDescription" maxlength="1000"></textarea></div><div class="field"><label for="editImage">Imagem (URL)</label><input id="editImage" type="url" placeholder="https://…"></div><div class="field"><label for="editBanner">Banner (URL)</label><input id="editBanner" type="url" placeholder="https://…"></div></div></section>
   <section class="editorPanel" data-editor-panel="pricing" hidden><div class="fieldGrid"><div class="field"><label for="editPrice">Preço de venda (R$)</label><input id="editPrice" type="number" min="0.01" max="100000" step="0.01" required></div><div class="field"><label for="editCompare">Preço original (R$)</label><input id="editCompare" type="number" min="0" max="100000" step="0.01"></div></div></section>
   <section class="editorPanel" data-editor-panel="stock" hidden><div class="fieldGrid"><div class="field"><label for="editStockMode">Controle de estoque</label><select id="editStockMode"><option value="infinite">Infinito</option><option value="finite">Controlado por itens</option></select></div><div class="field"><label for="editMinQuantity">Quantidade mínima</label><input id="editMinQuantity" type="number" min="1" max="100"></div><div class="field"><label for="editMaxQuantity">Quantidade máxima</label><input id="editMaxQuantity" type="number" min="1" max="100"></div></div><p class="sectionCaption" id="editorStockSummary"></p></section>
   <section class="editorPanel" data-editor-panel="delivery" hidden><div class="fieldGrid"><div class="field"><label for="editDeliveryType">Tipo de entrega</label><select id="editDeliveryType"><option value="manual">Manual</option><option value="automatic">Automática por mensagem privada</option></select></div><div class="field"><label for="editRoleId">Cargo concedido (Discord ID)</label><input id="editRoleId" inputmode="numeric" maxlength="20"></div></div></section>
   <section class="editorPanel" data-editor-panel="custom" hidden><div class="fieldGrid"><div class="field"><label for="editThumbnail">Thumbnail (URL)</label><input id="editThumbnail" type="url"></div><div class="field"><label for="editEmbedColor">Cor da embed</label><input id="editEmbedColor" type="color" value="#20d990"></div><div class="field"><label for="editEmoji">Emoji do produto</label><input id="editEmoji" maxlength="40" placeholder="🛒 ou <:nome:id>"></div></div></section>
   <section class="editorPanel" data-editor-panel="advanced" hidden><div class="fieldGrid"><div class="field"><label for="editActive">Status do produto</label><select id="editActive"><option value="true">Ativo</option><option value="false">Pausado</option></select></div></div></section>
+  <aside class="editorPreview" aria-label="Prévia do produto"><span class="previewLabel">Prévia</span><div class="previewCard" id="previewCard"><strong id="previewName">Nome do produto</strong><p id="previewDescription">A descrição aparece aqui.</p><b id="previewPrice">R$ 0,00</b></div></aside>
   <div class="editorFoot"><span class="statusText" id="productFormMessage" aria-live="polite"></span><div class="right"><button class="button" type="button" data-close="productEditor">Cancelar</button><button class="button primary" id="saveProduct" type="submit">Salvar produto</button></div></div>
  </div></form></dialog>
 <dialog class="stockDialog" id="stockDialog"><div style="display:flex;justify-content:space-between;align-items:center"><h2 class="sectionTitle">Estoque do produto</h2><button class="smallIcon" id="closeStock" aria-label="Fechar"><i data-lucide="x"></i></button></div><p class="sectionCaption" id="stockProductName"></p><form id="stockForm"><label class="field"><span class="sectionCaption">Importar itens, um por linha. Duplicados são ignorados.</span><textarea id="stockText" maxlength="200000" placeholder="Licença ou código 1&#10;Licença ou código 2" required></textarea></label><button class="button primary" id="saveStock" type="submit">Importar estoque</button></form><div id="stockDialogRows" class="stockItems" style="margin-top:13px"></div><div class="statusText" id="stockMessage" aria-live="polite" style="margin-top:9px"></div></dialog>
@@ -105,4 +123,4 @@ start();
 setInterval(async()=>{if(!bot)return;try{const data=await request(root);bot=data.bot;const online=bot.status==='online';$('instanceStatus').innerHTML='<i class="onlineDot '+(online?'online':'')+'"></i>'+(online?'Online':bot.status==='starting'?'Iniciando':'Offline');$('connectionPill').textContent=online?'Bot online':bot.status==='starting'?'Conectando':'Bot offline';$('connectionPill').classList.toggle('active',online);$('settingsBotStatus').textContent=online?'Conectado ao Discord':bot.status==='starting'?'Conectando ao Gateway':'Desconectado';$('settingsStatusBadge').textContent=online?'Online':bot.status==='starting'?'Iniciando':'Offline';$('settingsStatusBadge').classList.toggle('active',online)}catch{}},15000);
 })();
 </script>
-<script src="/assets/bot-tickets.js"></script><script src="/assets/sales-panels.js"></script><script src="/assets/bot-workspace.js"></script></body></html>
+<script src="/assets/bot-tickets.js"></script><script src="/assets/sales-panels.js"></script><script src="/assets/bot-workspace.js"></script><script src="/assets/product-editor.js"></script></body></html>
