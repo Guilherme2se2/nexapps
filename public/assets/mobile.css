@@ -66,3 +66,37 @@
   .botDashboard .catalogToolbar { flex-wrap:wrap; }
   .botDashboard .catalogToolbar .control { min-width:0; }
 }
+/* A fixed sidebar leaves the grid flow on mobile. Keep the main panel
+   explicitly full width so it cannot be placed in the zero-width track. */
+@media (max-width: 900px) {
+  .dash .app, .dash .app.collapsed {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    transition: none;
+  }
+  .dash .app > .main {
+    width: 100%;
+    min-width: 0;
+    margin-left: 0;
+  }
+  .dash .app > .sidebar {
+    width: min(280px, 86vw);
+  }
+  .dash .topbar {
+    width: 100%;
+    gap: 8px;
+    padding-inline: 12px;
+  }
+  .dash .topbar-actions { gap: 6px; flex-shrink: 0; }
+  .dash .crumbs { flex: 1; overflow: hidden; }
+  .dash .crumbs b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .dash .conn { display: none; }
+  .dash .content { width: 100%; }
+}
+@media (max-width: 620px) {
+  .dash .page-head { align-items: flex-start; gap: 14px; }
+  .dash .page-head > div { min-width: 0; }
+  .dash .customer-dashboard-grid,
+  .dash .customer-withdrawal-body { min-width: 0; }
+}
