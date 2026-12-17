@@ -15,6 +15,7 @@
 <link rel="stylesheet" href="/assets/catalog-workspace.css">
 <link rel="stylesheet" href="/assets/product-editor.css">
 <link rel="stylesheet" href="/assets/catalog-polish.css">
+<link rel="stylesheet" href="/assets/sidebar-toggle.css">
 </head>
 <body>
 <div class="app" id="app">
@@ -124,4 +125,4 @@ start();
 setInterval(async()=>{if(!bot)return;try{const data=await request(root);bot=data.bot;const online=bot.status==='online';$('instanceStatus').innerHTML='<i class="onlineDot '+(online?'online':'')+'"></i>'+(online?'Online':bot.status==='starting'?'Iniciando':'Offline');$('connectionPill').textContent=online?'Bot online':bot.status==='starting'?'Conectando':'Bot offline';$('connectionPill').classList.toggle('active',online);$('settingsBotStatus').textContent=online?'Conectado ao Discord':bot.status==='starting'?'Conectando ao Gateway':'Desconectado';$('settingsStatusBadge').textContent=online?'Online':bot.status==='starting'?'Iniciando':'Offline';$('settingsStatusBadge').classList.toggle('active',online)}catch{}},15000);
 })();
 </script>
-<script src="/assets/bot-tickets.js"></script><script src="/assets/sales-panels.js"></script><script src="/assets/bot-workspace.js"></script><script src="/assets/product-editor.js"></script><script src="/assets/catalog-polish.js"></script><script src="/assets/operations.js"></script></body></html>
+<script src="/assets/bot-tickets.js"></script><script src="/assets/sales-panels.js"></script><script src="/assets/bot-workspace.js"></script><script src="/assets/product-editor.js"></script><script src="/assets/catalog-polish.js"></script><script src="/assets/operations.js"></script><script src="/assets/sidebar-toggle.js"></script></body></html>
