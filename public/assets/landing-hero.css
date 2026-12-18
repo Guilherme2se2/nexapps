@@ -1,0 +1,95 @@
+/* Landing hero artwork and layout */
+.landing .hero {
+  isolation: isolate;
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  min-height: clamp(510px, 43vw, 680px);
+  padding: clamp(54px, 6vw, 100px) 0;
+  text-align: left;
+  background: #080a09;
+  border-bottom: 1px solid #202522;
+}
+.landing .hero::before {
+  content: "";
+  position: absolute;
+  z-index: -2;
+  inset: 0;
+  height: auto;
+  background: url("/assets/nex-hero-emerald-v1.png") center right / cover no-repeat;
+  pointer-events: none;
+}
+.landing .hero::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  height: auto;
+  background: linear-gradient(90deg, #080a09 0%, rgba(8,10,9,.97) 24%, rgba(8,10,9,.78) 43%, rgba(8,10,9,.16) 64%, transparent 82%);
+  pointer-events: none;
+}
+.landing .hero .badge {
+  background: rgba(20,26,23,.85);
+  border-color: #334039;
+}
+.landing .hero h1 {
+  max-width: 15ch;
+  margin: 24px 0 0;
+  font-size: clamp(42px, 4.6vw, 76px);
+  line-height: 1.04;
+  letter-spacing: -.055em;
+  font-weight: 700;
+  color: #f7faf8;
+}
+.landing .hero h1 .accent { background: none; color: #34d399; }
+.landing .hero p.lead {
+  margin: 22px 0 0;
+  max-width: 48ch;
+  color: #b5c0b9;
+  font-size: clamp(16px, 1.35vw, 19px);
+  line-height: 1.65;
+}
+.landing .hero-actions { justify-content: flex-start; margin-top: 30px; }
+.landing .hero-actions .btn { min-height: 50px; padding-inline: 23px; }
+.landing .hero-actions .btn-ghost { background: rgba(12,17,14,.8); border-color: #435048; color: #eef5f0; }
+.landing .hero-note { margin-top: 15px; color: #a0aea5; }
+.landing .metrics-band { padding: 22px 0 0; background: var(--bg-deep); }
+.landing .metrics-band .metrics {
+  margin: 0;
+  background: var(--border);
+  border-color: var(--border);
+  border-radius: 14px;
+}
+.landing .metrics-band .metric { background: var(--card); padding: 20px 24px; }
+.landing .metrics-band .metric b { color: var(--text); font-size: clamp(21px, 2.1vw, 29px); }
+.landing .metrics-band .metric span { color: var(--muted); }
+@media (max-width: 900px) {
+  .landing .hero { min-height: 480px; }
+  .landing .hero::after {
+    background: linear-gradient(90deg, #080a09 0%, rgba(8,10,9,.94) 32%, rgba(8,10,9,.55) 62%, rgba(8,10,9,.08) 100%);
+  }
+  .landing .hero h1 { font-size: clamp(39px, 6vw, 58px); }
+  .landing .metrics-band .metrics { grid-template-columns: repeat(2, minmax(0,1fr)); }
+}
+@media (max-width: 560px) {
+  .landing .hero { min-height: 0; align-items: flex-start; padding: 32px 0 180px; }
+  .landing .hero::before { background-size: auto 250px; background-position: right bottom; }
+  .landing .hero::after {
+    background: linear-gradient(180deg, #080a09 0%, #080a09 48%, rgba(8,10,9,.88) 63%, rgba(8,10,9,.12) 85%, transparent 100%);
+  }
+  .landing .hero h1 { font-size: clamp(38px, 10vw, 52px); margin-top: 19px; }
+  .landing .hero p.lead { margin-top: 16px; font-size: 16px; }
+  .landing .hero-actions { margin-top: 22px; gap: 9px; }
+  .landing .hero-actions .btn { padding-inline: 15px; min-height: 46px; }
+  .landing .hero-note { font-size: 12px; }
+  .landing .metrics-band { padding-top: 12px; }
+  .landing .metrics-band .metric { padding: 15px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .landing .hero *, .landing .metrics-band * { animation: none !important; }
+}
+@media (max-width: 560px) {
+  .landing .hero .badge { gap: 6px; padding: 6px 10px; font-size: 12px; }
+  .landing .hero .badge img { width: 20px; height: 20px; flex: none; }
+}
