@@ -239,3 +239,71 @@
   .landing .hero .container { width: calc(100% - 36px); }
   .landing .hero h1 { font-size: clamp(32px, 8.4vw, 46px); }
 }
+/* Light corporate art direction */
+.landing {
+  --bg-deep: #fff;
+  --bg: #f6f8f7;
+  --card: #fff;
+  --card-2: #eef3f0;
+  --border: #dce4df;
+  --border-soft: #e7ece8;
+  --border-strong: #aebfb4;
+  --text: #14251c;
+  --text-2: #2c4034;
+  --muted: #506359;
+  --muted-2: #63776b;
+  --green: #086d48;
+  --green-2: #055637;
+  --green-soft: #e5f2e9;
+  --green-glow: transparent;
+}
+.landing .nav, .landing .nav.is-stuck, .landing .nav-mobile { background: #fff; }
+.landing .nav-mobile a { color: var(--text-2); }
+.landing .btn-primary { background: var(--green); border-color: var(--green); color: #fff; }
+.landing .btn-primary:hover { background: var(--green-2); border-color: var(--green-2); }
+.landing .hero {
+  background: #e9eae8;
+  border-color: #e0e4e0;
+  border-radius: 20px;
+}
+.landing .hero-art {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 1;
+  background: url("/assets/nex-corporate-hero-v1.png") right center / cover no-repeat;
+}
+.landing .hero-art::after {
+  background: linear-gradient(90deg,#e9eae8 0%,rgba(233,234,232,.98) 24%,rgba(233,234,232,.82) 39%,rgba(233,234,232,.12) 58%,transparent 73%);
+}
+.landing .hero h1 { color: var(--text); }
+.landing .hero .accent { color: var(--green); }
+.landing .hero-kicker, .landing .hero .lead { color: var(--muted); }
+.landing .kicker-dot { background: var(--green); }
+.landing .hero .btn-primary { background: var(--green); border-color: var(--green); color: #fff; }
+.landing .hero .btn-primary:hover { background: var(--green-2); border-color: var(--green-2); }
+.landing .hero .btn-ghost { background: rgba(255,255,255,.55); border-color: var(--border-strong); color: var(--text); }
+.landing .hero .btn-ghost:hover { background: #fff; }
+.landing .feature-strip { background: #fff; }
+.landing .resource-art { background: #edf4ef; }
+.landing .discord-art { background: #f0f3f1; }
+.landing .art-ring { background: #fff; color: var(--green); border-color: #c9ded0; }
+.landing #planos .plan-pop { background: #f2f8f4; border-color: var(--green); }
+.landing .cta { background: #e8f3eb; border-color: #cfe2d4; }
+.landing footer { background: #f6f8f7; }
+@media (max-width: 900px) {
+  .landing .hero-art::after { background: linear-gradient(90deg,#e9eae8 0%,rgba(233,234,232,.96) 35%,rgba(233,234,232,.4) 65%,transparent 100%); }
+}
+@media (max-width: 700px) {
+  .landing .hero { padding-bottom: 185px; }
+  .landing .hero-art { inset: auto 0 0; height: 205px; background-size: auto 250px; background-position: right bottom; }
+  .landing .hero-art::after { background: linear-gradient(180deg,#e9eae8 0%,rgba(233,234,232,.3) 35%,transparent 65%); }
+}
+@media (min-width: 901px) {
+  .landing .hero-art {
+    inset: 0 0 0 auto;
+    width: 65%;
+    background-size: auto 100%;
+    background-position: right center;
+  }
+}
