@@ -42,3 +42,7 @@ deploy/
 .DS_Store
 Thumbs.db
 Desktop.ini
+
+# Next landing build cache
+landing/.next/
+landing/next-env.d.ts

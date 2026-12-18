@@ -231,6 +231,8 @@ function applyStatus(state, order, status, atIso) {
       const base = Math.max(Date.parse(at), Date.parse(renewal.expiresAt) || 0);
       renewal.expiresAt = new Date(base + duration).toISOString();
       renewal.subscriptionStatus = 'active';
+      renewal.planId = order.productId;
+      renewal.planName = order.productName;
       renewal.sourceOrderId = order.id;
       order.botInstanceId = renewal.id;
     } else if (state.botInstances.some((instance) => instance.sourceOrderId === order.id)) {

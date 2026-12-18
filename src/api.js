@@ -975,7 +975,11 @@ function createApi() {
     }
     let renewBot = null;
     if (product.kind === 'bot-plan' && body.botInstanceId && !sellerBot) {
-      renewBot = (s.botInstances || []).find((bot) => bot.id === String(body.botInstanceId) && bot.ownerDiscordId === buyer.id && bot.planId === product.id);
+      renewBot = (s.botInstances || []).find((bot) => {
+        const currentPlan = s.products.find((item) => item.id === bot.planId);
+        return bot.id === String(body.botInstanceId) && bot.ownerDiscordId === buyer.id &&
+          (currentPlan?.basePlanId || bot.planId) === (product.basePlanId || product.id);
+      });
       if (!renewBot) return res.status(404).json({ error: 'Instância de bot não encontrada para renovação.' });
     }
 

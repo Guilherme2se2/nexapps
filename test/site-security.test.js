@@ -38,3 +38,16 @@ test('webhooks recusam destinos locais e protocolos inseguros', async () => {
   assert.equal(publicIPv4('8.8.8.8'), true);
   await assert.rejects(postWebhook('https://127.0.0.1/', { event: 'ping' }), /não permitido/);
 });
+
+test('inclui hashes de scripts inline em páginas exportadas recursivamente', () => {
+  const fs = require('node:fs'), os = require('node:os'), path = require('node:path');
+  const { inlineScriptHashes } = require('../src/site-security');
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'landing-csp-'));
+  try {
+    fs.mkdirSync(path.join(dir, 'central'));
+    fs.writeFileSync(path.join(dir, 'index.html'), '<script>one()</script>');
+    fs.writeFileSync(path.join(dir, 'central', 'index.html'), '<script>two()</script><script src="/a.js"></script>');
+    assert.equal(inlineScriptHashes(dir).length, 1);
+    assert.equal(inlineScriptHashes(dir, true).length, 2);
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+});

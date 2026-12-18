@@ -17,6 +17,7 @@ const express = require('express');
 
 const store = require('./src/store');
 const { publicHealth } = require('./src/public-status');
+const { landingData } = require('./src/public-landing');
 const { reconcileSaleFees } = require('./src/sale-fees');
 const { applyBotGrant } = require('./src/bot-grant-migration');
 const api = require('./src/api');
@@ -168,7 +169,10 @@ setInterval(() => { void monitorInstances().catch(error => console.error('[monit
 
 const app = express();
 app.disable('x-powered-by');
-app.use(securityHeaders(APP_URL, inlineScriptHashes(PUBLIC_DIR)));
+app.use(securityHeaders(APP_URL, [
+  ...inlineScriptHashes(PUBLIC_DIR),
+  ...inlineScriptHashes(path.join(__dirname, 'landing', 'out'), true)
+]));
 app.get('/assets/vendor/lucide.min.js', (req, res) =>
   res.sendFile(path.join(__dirname, 'node_modules', 'lucide', 'dist', 'umd', 'lucide.min.js')));
 const secureCookies = APP_URL.startsWith('https://') ? '; Secure' : '';
@@ -299,6 +303,10 @@ app.get('/api/status/health', (req, res) => {
   res.set('Cache-Control', 'no-store');
   res.json(publicHealth(store));
 });
+app.get('/api/public/landing', (req, res) => {
+  res.set('Cache-Control', 'public, max-age=30');
+  res.json(landingData(store.getState()));
+});
 
 /* ------------------------------- OAuth Discord ------------------------------- */
 app.get('/auth/discord', (req, res) => {
@@ -415,6 +423,8 @@ app.get('/meusbots', (req, res) => {
 });
 app.get('/customer-dashboard.html', (req, res) => res.redirect('/dashboard'));
 app.get('/status', (req, res) => res.sendFile(path.join(PUBLIC_DIR, 'status.html')));
+// The Next.js landing is exported at build time and served by the existing application.
+app.use(express.static(path.join(__dirname, 'landing', 'out'), { index: 'index.html', dotfiles: 'deny' }));
 app.use(express.static(PUBLIC_DIR, { extensions: ['html'], dotfiles: 'deny' }));
 app.get('/login', (req, res) => res.sendFile(path.join(PUBLIC_DIR, 'login.html')));
 app.get('/checkout', (req, res) => res.sendFile(path.join(PUBLIC_DIR, 'checkout.html')));

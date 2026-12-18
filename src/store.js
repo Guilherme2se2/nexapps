@@ -22,10 +22,18 @@ const STORE_FILE = path.join(DATA_DIR, 'store.json');
 const round = (n) => Math.round(n * 100) / 100;
 const id = (prefix) => `${prefix}_${crypto.randomBytes(5).toString('hex')}`;
 
-const BOT_PLANS = [
+const MONTHLY_BOT_PLANS = [
   { id: 'nexpay-bot-iniciante', name: 'Iniciante', description: 'Plano mensal para começar com seu bot Discord.', price: 9.99, active: true, kind: 'bot-plan', durationDays: 30 },
   { id: 'nexpay-bot-profissional', name: 'Profissional', description: 'Plano mensal com recursos avançados para seu bot Discord.', price: 14.99, active: true, kind: 'bot-plan', durationDays: 30 },
   { id: 'nexpay-bot-enterprise', name: 'Enterprise', description: 'Plano mensal completo para seu bot Discord.', price: 44.99, active: true, kind: 'bot-plan', durationDays: 30 }
+];
+const BOT_PLANS = [
+  ...MONTHLY_BOT_PLANS,
+  ...MONTHLY_BOT_PLANS.map((plan) => ({
+    ...plan, id: `${plan.id}-anual`, basePlanId: plan.id,
+    name: `${plan.name} anual`, description: 'Plano anual para seu bot Discord.',
+    price: Math.round(plan.price * 1200) / 100, durationDays: 365
+  }))
 ];
 
 /* ------------------------------------------------------------------ *

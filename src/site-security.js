@@ -3,10 +3,17 @@ const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
 
-function inlineScriptHashes(directory) {
+function inlineScriptHashes(directory, recursive = false) {
   const hashes = new Set();
-  for (const file of fs.readdirSync(directory).filter(name => name.endsWith('.html'))) {
-    const html = fs.readFileSync(path.join(directory, file), 'utf8');
+  if (!fs.existsSync(directory)) return [];
+  for (const entry of fs.readdirSync(directory, { withFileTypes: true })) {
+    const file = path.join(directory, entry.name);
+    if (recursive && entry.isDirectory()) {
+      for (const hash of inlineScriptHashes(file, true)) hashes.add(hash);
+      continue;
+    }
+    if (!entry.isFile() || !entry.name.endsWith('.html')) continue;
+    const html = fs.readFileSync(file, 'utf8');
     for (const match of html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script\s*>/gi)) {
       if (/\bsrc\s*=/i.test(match[1]) || !match[2].trim()) continue;
       const source = match[2].replace(/\r\n?/g, '\n');
