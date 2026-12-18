@@ -45,55 +45,41 @@
   </div>
   </nav>
 
-  <!-- ============================= Hero ============================= -->
   <header class="hero">
-    <div class="container">
-      <span class="badge">
-        <img src="/assets/n.svg" width="24" height="24" alt="">
-        Pagamentos digitais · <b>Pix instantâneo</b>
-      </span>
-
-      <h1>
-        Receba pagamentos com a velocidade
-        que o seu negócio <span class="accent">merece</span>
-      </h1>
-
-      <p class="lead">
-        A Nex Pay processa Pix, cartão e boleto em uma única integração.
-        Dinheiro na conta na hora, painel completo em tempo real e taxas
-        que cabem no seu fluxo de caixa.
-      </p>
-
-      <div class="hero-actions">
-        <a class="btn btn-primary btn-lg" href="/login">Criar conta grátis</a>
-        <a class="btn btn-ghost btn-lg" href="/dashboard.html">Dashboard</a>
+    <div class="container hero-layout">
+      <div class="hero-copy">
+        <div class="hero-kicker"><span class="kicker-dot"></span> Plataforma de pagamentos</div>
+        <h1><span class="title-line">Vendas em dia.</span><span class="title-line">Recebimentos <span class="accent">no controle.</span></span></h1>
+        <p class="lead">Receba via Pix, acompanhe suas vendas e gerencie seus bots do Discord em uma única plataforma.</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary btn-lg" href="/login">Criar conta grátis <i data-lucide="arrow-up-right"></i></a>
+          <a class="btn btn-ghost btn-lg" href="#planos">Conhecer planos</a>
+        </div>
+        <p class="hero-note"><i data-lucide="shield-check"></i> Acesso seguro com sua conta Discord</p>
       </div>
-
-      <p class="hero-note">Taxa Nex Pay de 5% por venda · Saques para qualquer banco</p>
-
-
+      <div class="hero-visual" aria-label="Prévia ilustrativa do painel Nex Pay">
+        <div class="preview-orbit orbit-one"></div><div class="preview-orbit orbit-two"></div>
+        <div class="preview-window">
+          <div class="preview-top"><div class="preview-brand"><img src="/assets/n.svg" alt=""> Nex Pay</div><span class="preview-label">Prévia do painel</span></div>
+          <div class="preview-content">
+            <div class="preview-heading"><span>Visão geral</span><i data-lucide="layout-dashboard"></i></div>
+            <div class="preview-balance"><span>Saldo disponível</span><strong>R$ 1.284,50</strong><small><i data-lucide="wallet"></i> Carteira Nex Pay</small></div>
+            <div class="preview-chart" aria-hidden="true">
+              <svg viewBox="0 0 360 90" preserveAspectRatio="none"><path class="chart-grid-line" d="M0 20H360 M0 45H360 M0 70H360"/><path class="chart-line-path" d="M0 74 L26 68 L48 72 L73 53 L96 59 L120 46 L142 50 L169 35 L192 42 L218 27 L242 32 L266 20 L289 25 L313 13 L337 18 L360 7"/></svg>
+            </div>
+            <div class="preview-transactions"><b>Atividade recente</b><span>Pix recebido <strong>+ R$ 149,90</strong></span><span>Venda aprovada <strong>+ R$ 89,00</strong></span></div>
+          </div>
+        </div>
+        <div class="preview-receipt"><span class="receipt-icon"><i data-lucide="check"></i></span><div><b>Pix confirmado</b><small>Pagamento recebido</small></div></div>
+      </div>
     </div>
   </header>
-  <section class="metrics-band" aria-label="Indicadores Nex Pay">
-    <div class="container">
-      <div class="metrics reveal">
-        <div class="metric">
-          <b data-count="8000" data-prefix="R$ ">R$ 8.000</b>
-          <span>faturados</span>
-        </div>
-        <div class="metric">
-          <b data-count="0.99" data-suffix="%">0%</b>
-          <span>taxa no Pix</span>
-        </div>
-        <div class="metric">
-          <b data-count="99.98" data-suffix="%">0%</b>
-          <span>de disponibilidade</span>
-        </div>
-        <div class="metric">
-          <b data-count="1.3" data-suffix="s">0s</b>
-          <span>aprovação média</span>
-        </div>
-      </div>
+  <section class="feature-strip" aria-label="Principais recursos">
+    <div class="container strip-grid">
+      <div><i data-lucide="qr-code"></i><span><b>Pix</b><small>Recebimentos instantâneos</small></span></div>
+      <div><i data-lucide="bot"></i><span><b>Discord</b><small>Bots de vendas</small></span></div>
+      <div><i data-lucide="chart-no-axes-combined"></i><span><b>Dashboard</b><small>Vendas e financeiro</small></span></div>
+      <div><i data-lucide="code-xml"></i><span><b>API</b><small>Integrações e webhooks</small></span></div>
     </div>
   </section>
 
