@@ -1,202 +1,108 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import dynamic from 'next/dynamic';
+import { ArrowDown, ArrowRight, ArrowUpRight, Bot, Check, ChevronDown, CircleDollarSign, CreditCard, Headphones, Menu, Package, ShieldCheck, ShoppingBag, Ticket, Wallet, X, Zap, type LucideIcon } from 'lucide-react';
 import catalog from '../../src/bot-plans.json';
-import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
-import { Activity, ArrowDown, ArrowRight, ArrowUpRight, BarChart3, Bot, Check, CheckCircle2, ChevronDown, CircleDollarSign, ClipboardList, CreditCard, FileText, Headphones, LayoutDashboard, LifeBuoy, Menu, Package, Palette, ReceiptText, Settings2, ShieldCheck, ShoppingBag, Ticket, Wallet, X, Zap, type LucideIcon } from 'lucide-react';
-const ChartVisual = dynamic(() => import('./charts').then(m=>m.ChartVisual), { ssr:false, loading:()=> <div className="chart-placeholder"/> });
 
-type Plan = { id: string; name: string; price: number; durationDays: number; basePlanId: string };
-type LandingData = { stats: { servers: number; sales: number; volume: number; delivered: number }; plans: Plan[] };
-const catalogPlans: Plan[] = catalog.filter(p=>p.active).map(p=>({
-  id:p.id, name:p.name, price:p.price, durationDays:p.durationDays, basePlanId:('basePlanId' in p ? p.basePlanId : p.id) || p.id
+type Plan = { id:string; name:string; price:number; durationDays:number; basePlanId:string };
+type LandingData = { plans:Plan[] };
+const fallback:Plan[] = catalog.filter(p=>p.active).map(p=>({
+  id:p.id,name:p.name,price:p.price,durationDays:p.durationDays,
+  basePlanId:('basePlanId' in p ? p.basePlanId : p.id) || p.id
 }));
-const money = (value: number) => value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
-const nav = [['Início','#inicio'],['Recursos','#recursos'],['Como funciona','#como-funciona'],['Planos','#planos'],['FAQ','#faq']];
-const labels = ['Visão geral','Produtos','Vendas','Configurações'];
+const money=(n:number)=>n.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const links=[['Recursos','#recursos'],['Como funciona','#como-funciona'],['Planos','#planos'],['FAQ','#faq']];
 
-function Brand() {
-  return <a className="brand" href="#inicio" aria-label="Nex Pay, início"><img src="/assets/n.svg" alt="" width="38" height="38"/><span>Nex Pay</span></a>;
+function Brand(){
+  return <a className="brand" href="#inicio" aria-label="Nex Pay, início"><img src="/assets/n.svg" width="36" height="36" alt=""/><span>Nex Pay</span></a>;
 }
-
-function Header() {
-  const [open,setOpen] = useState(false);
-  return <header className="site-header"><div className="wrap header-inner">
-    <Brand/><nav className="desktop-nav" aria-label="Navegação principal">{nav.map(([label,href])=><a key={href} href={href}>{label}</a>)}</nav>
-    <div className="header-actions"><a className="enter" href="/login">Entrar</a><a className="btn green" href="#planos">Começar agora <ArrowUpRight size={16}/></a></div>
-    <button className="menu-toggle" aria-label={open?'Fechar menu':'Abrir menu'} aria-expanded={open} onClick={()=>setOpen(!open)}>{open?<X size={22}/>:<Menu size={22}/>}</button>
-    {open && <nav className="mobile-menu" aria-label="Navegação móvel">{[...nav,['Entrar','/login'],['Começar agora','#planos']].map(([label,href])=><a key={href} href={href} onClick={()=>setOpen(false)}>{label}</a>)}</nav>}
+function Header(){
+  const [open,setOpen]=useState(false);
+  return <header className="site-header"><div className="shell header-inner">
+    <Brand/><nav className="desktop-nav" aria-label="Navegação principal">{links.map(([label,url])=><a key={url} href={url}>{label}</a>)}</nav>
+    <div className="header-actions"><a className="login-link" href="/login">Entrar</a><a className="button primary small" href="#planos">Escolher plano <ArrowUpRight size={16}/></a></div>
+    <button className="menu-toggle" onClick={()=>setOpen(!open)} aria-label={open?'Fechar menu':'Abrir menu'} aria-expanded={open}>{open?<X size={22}/>:<Menu size={22}/>}</button>
+    {open&&<nav className="mobile-nav" aria-label="Navegação móvel">{[...links,['Entrar','/login']].map(([label,url])=><a key={url} href={url} onClick={()=>setOpen(false)}>{label}</a>)}</nav>}
   </div></header>;
 }
 
-function ProductWalkthrough() {
-  const [active,setActive]=useState(0);
-  const selected=features[active];
-  return <section className="section walkthrough" id="recursos"><div className="wrap">
-    <div className="section-heading"><p className="overline"><span/> Recursos</p><h2>Uma operação completa.</h2><p>Explore os recursos que conectam sua loja ao Discord.</p></div>
-    <div className="walkthrough-grid"><div className="feature-list" aria-label="Explorar recursos">{features.map(({title,icon:Icon},i)=><button key={title} className={active===i?'active':''} aria-pressed={active===i} onClick={()=>setActive(i)}><Icon size={19}/><span>{title}</span><ArrowRight size={16}/></button>)}</div>
-      <div className="feature-stage"><div className="stage-heading"><span className="stage-icon"><selected.icon size={23}/></span><div><h3>{selected.title}</h3><p>{selected.description}</p></div></div>
-        <div className="stage-preview"><FeatureVisual kind={selected.kind}/></div><p className="fineprint">Interface ilustrativa</p>
-      </div>
-    </div>
-  </div></section>;
-}
-
-function NitroArt() {
-  return <svg className="nitro-art" viewBox="0 0 48 48" aria-hidden="true">
-    <rect width="48" height="48" rx="10" fill="#39324f"/>
-    <path d="M12 15q5-4 11-4l2 3 3-3q6 0 10 4l4 17-8 4-3-4q-7 3-14 0l-3 4-8-4z" fill="#b9a5ef"/>
-    <ellipse cx="18" cy="24" rx="2.5" ry="3" fill="#39324f"/><ellipse cx="30" cy="24" rx="2.5" ry="3" fill="#39324f"/>
-  </svg>;
-}
-
-function DiscordDemo() {
-  const [step,setStep] = useState(0);
-  const reduced = useReducedMotion();
-  return <div className="discord-stage">
-    <div className="discord-window">
-      <div className="discord-body">
-        <div className="discord-channel"><div className="channel-head"><span className="channel-hash">#</span> <b>loja</b><span>Produtos digitais</span></div>
-          <div className="message"><img className="bot-avatar" src="/assets/n.svg" alt=""/><div className="message-content">
-            <div className="bot-name"><b className="typing">Nex Pay</b> <span>APP</span><small>Hoje</small></div>
-            <div className="product-embed"><div className="product-heading"><NitroArt/><div><strong>Nitro Mensal</strong><p>Assinatura digital para Discord.</p></div></div>
-              <div className="embed-meta"><span>Preço <b>R$ 19,90</b></span><span>Estoque <b>Disponível</b></span></div>
-            </div>
-            <button className="demo-buy" onClick={()=>setStep(s=>(s+1)%3)}>{step===0?'Simular compra':step===1?'Confirmar entrega':'Reiniciar prévia'} <ArrowRight size={13}/></button>
-          </div></div>
-        </div>
-      </div>
-    </div>
-    <div className="demo-notices"><AnimatePresence>{step>0 && <motion.div className="demo-toast" key="payment" initial={reduced?false:{opacity:0,y:8}} animate={{opacity:1,y:0}} exit={{opacity:0}}><CheckCircle2 size={20}/><div><b>Pagamento aprovado</b><small>+ R$ 19,90 · Pix</small></div></motion.div>}{step>1 && <motion.div className="demo-toast" key="delivery" initial={reduced?false:{opacity:0,y:8}} animate={{opacity:1,y:0}} exit={{opacity:0}}><Package size={20}/><div><b>Entrega confirmada</b><small>Produto entregue com sucesso</small></div></motion.div>}</AnimatePresence></div>
-    <div className="demo-caption">Prévia interativa do bot</div>
-  </div>;
-}
-
-const features: {title:string; description:string; icon:LucideIcon; kind:string}[] = [
-  {title:'Vendas automáticas',description:'Do pedido ao checkout, acompanhe cada etapa.',icon:ShoppingBag,kind:'checkout'},
-  {title:'Pagamentos via Pix',description:'Gere cobranças e acompanhe a confirmação.',icon:CircleDollarSign,kind:'pix'},
-  {title:'Gestão de estoque',description:'Organize itens e controle a disponibilidade.',icon:Package,kind:'stock'},
-  {title:'Dashboard da loja',description:'Consulte vendas e faturamento da sua conta.',icon:BarChart3,kind:'chart'},
-  {title:'Sistema de tickets',description:'Atenda clientes em canais privados no Discord.',icon:Ticket,kind:'ticket'},
-  {title:'Personalização',description:'Configure mensagens, painéis e a identidade da loja.',icon:Palette,kind:'color'},
-  {title:'Cupons de desconto',description:'Crie códigos promocionais para seus produtos.',icon:CreditCard,kind:'coupon'},
-  {title:'Logs e relatórios',description:'Consulte o histórico de pedidos e atividades.',icon:ClipboardList,kind:'logs'}
+const resources:{icon:LucideIcon; title:string; text:string}[]=[
+  {icon:ShoppingBag,title:'Loja no Discord',text:'Cadastre produtos, organize painéis de vendas e receba pedidos no seu servidor.'},
+  {icon:CircleDollarSign,title:'Pagamentos via Pix',text:'Gere cobranças e acompanhe a confirmação de cada pagamento.'},
+  {icon:Package,title:'Entrega automática',text:'Configure o estoque e envie o produto digital ao comprador após a aprovação.'},
+  {icon:Ticket,title:'Atendimento por tickets',text:'Crie categorias de atendimento e organize os chamados em canais privados.'},
+  {icon:Wallet,title:'Controle financeiro',text:'Consulte vendas, saldo e solicitações de saque na dashboard.'},
+  {icon:ShieldCheck,title:'Acesso por conta',text:'Gerencie suas instâncias com acesso vinculado à sua conta Discord.'}
 ];
-
-function FeatureVisual({kind}:{kind:string}) {
-  if(kind==='chart') return <div className="mini-chart"><ChartVisual compact/></div>;
-  if(kind==='pix') return <div className="mini-ui pix-visual"><svg viewBox="0 0 33 33" aria-label="QR ilustrativo"><rect width="33" height="33" fill="#dceee3"/>{Array.from({length:121},(_,i)=>((i*17+i%7*3)%11<5)?<rect key={i} x={(i%11)*3} y={Math.floor(i/11)*3} width="3" height="3" fill="#193c2a"/>:null)}</svg><span><b>Pix confirmado</b><small>Pagamento aprovado</small></span></div>;
-  const content:Record<string,React.ReactNode> = {
-    checkout:<><b>Resumo do pedido</b><span>Produto digital · 1 unidade <strong>R$ 19,90</strong></span><i>Pagamento via Pix</i></>,
-    stock:<><span>Produto A <strong>24 disponíveis</strong></span><em/><span>Produto B <strong>8 disponíveis</strong></span><em/></>,
-    ticket:<><b>Atendimento</b><span>Olá, como podemos ajudar?</span><i>Ticket aberto</i></>,
-    color:<><b>Personalização</b><span>Cor do painel <strong>#36E58C</strong></span><div className="swatches"><i/><i/><i/><i/></div></>,
-    coupon:<><b>Cupom de desconto</b><span>LOJA10 <strong>10%</strong></span><i>Ativo</i></>,
-    logs:<><span>Pedido aprovado <strong>14:32</strong></span><span>Entrega concluída <strong>14:33</strong></span><span>Estoque atualizado <strong>14:34</strong></span></>
-  };
-  return <div className="mini-ui">{content[kind]}</div>;
-}
-
-function DashboardDemo() {
-  const [tab,setTab] = useState(0);
-  const [server,setServer] = useState('Minha loja');
-  const reduced=useReducedMotion();
-  return <section className="section dashboard-section"><div className="wrap">
-    <div className="section-heading"><p className="overline"><span/> Painel administrativo</p><h2>O controle da sua loja nas suas mãos.</h2><p>Acompanhe suas vendas, gerencie produtos e configure seu bot de qualquer lugar.</p></div>
-    <div className="demo-tabs" role="tablist" aria-label="Prévia da dashboard">{labels.map((label,i)=><button key={label} role="tab" aria-selected={tab===i} onClick={()=>setTab(i)}>{label}</button>)}</div>
-    <div className="dashboard-demo"><aside className="dash-side"><Brand/><div className="server-select"><Bot size={16}/><select aria-label="Servidor da prévia" value={server} onChange={e=>setServer(e.target.value)}><option>Minha loja</option><option>Loja secundária</option></select><ChevronDown size={14}/></div>
-      {labels.map((l,i)=><button key={l} className={i===tab?'selected':''} onClick={()=>setTab(i)}>{l}</button>)}
-      <div className="bot-status"><i/> Bot online</div>
-    </aside><div className="dash-content">
-      <div className="dash-head"><h3>{labels[tab]}</h3><span>Prévia ilustrativa · {server}</span></div>
-      <AnimatePresence mode="wait"><motion.div key={tab} initial={reduced?false:{opacity:0,y:5}} animate={{opacity:1,y:0}} exit={{opacity:0}} transition={{duration:.18}}>
-        {tab===0?<><div className="dash-metrics">{[['Faturamento','R$ 1.284,50'],['Vendas','64'],['Ticket médio','R$ 20,07'],['Clientes','52']].map(([l,v])=><div key={l}><small>{l}</small><b>{v}</b></div>)}</div>
-          <div className="dash-chart"><b>Faturamento</b><ChartVisual reduced={Boolean(reduced)}/></div>
-          <div className="dash-row"><b>Últimas transações</b><span>Cliente · Pix aprovado</span></div><div className="dash-row"><b>Produtos mais vendidos</b><span>Nitro Mensal</span></div></>:
-          tab===1?<div className="demo-table"><div><b>Produto</b><b>Estoque</b></div><div><span>Nitro Mensal</span><span>Disponível</span></div><div><span>Produto digital</span><span>Disponível</span></div></div>:
-          tab===2?<div className="demo-table"><div><b>Pedido</b><b>Status</b></div><div><span>Pedido de exemplo</span><span>Pix aprovado</span></div><div><span>Entrega de exemplo</span><span>Concluída</span></div></div>:
-          <div className="demo-table"><div><b>Configuração</b><b>Estado</b></div><div><span>Servidor Discord</span><span>Vinculado</span></div><div><span>Pagamentos Pix</span><span>Configurado</span></div></div>}
-      </motion.div></AnimatePresence>
-    </div></div>
-  </div></section>;
-}
-
-const faq = [
-  ['Como funciona o bot de vendas?','Você configura o bot no seu servidor, cadastra produtos e publica painéis de venda. O bot cria o carrinho e acompanha o pagamento Pix.'],
-  ['Preciso saber programar?','A configuração é feita pelo painel e pelos comandos disponíveis no Discord. Você precisa criar e autorizar seu bot no portal do Discord.'],
-  ['Como recebo o dinheiro das vendas?','Configure sua chave Pix na conta. Os recebimentos e saques disponíveis podem ser consultados no painel.'],
-  ['Existe alguma taxa por venda?','A taxa da plataforma é de 5% sobre a venda. Custos do processador podem ser cobrados separadamente.'],
-  ['Posso personalizar o nome e a foto do bot?','As opções disponíveis dependem das permissões e das regras do Discord. As configurações ficam na instância do bot.'],
+const steps=[
+  ['Escolha seu plano','Selecione a assinatura e conclua o pagamento via Pix.'],
+  ['Configure o bot','Conecte sua aplicação Discord e ajuste as opções da sua loja.'],
+  ['Publique e acompanhe','Publique seus produtos e acompanhe os pedidos pela dashboard.']
+];
+const questions=[
+  ['Como funciona o bot de vendas?','Você configura o bot no servidor, cadastra produtos e publica painéis de venda. O bot acompanha o carrinho e a confirmação do pagamento.'],
+  ['Preciso saber programar?','A configuração é feita pela dashboard e pelo Discord. Você precisa criar e autorizar seu bot no portal do Discord.'],
+  ['Quais formas de pagamento estão disponíveis?','O checkout dos planos utiliza Pix.'],
+  ['Existe uma taxa por venda?','A taxa da plataforma é de 5% sobre a venda. Custos do processador podem ser cobrados separadamente.'],
+  ['Como recebo o dinheiro das vendas?','Configure sua chave Pix na conta e consulte os recebimentos e saques disponíveis no painel.'],
   ['Como funciona a entrega automática?','Para produtos com entrega automática configurada, o bot envia o item ao comprador após a confirmação do pagamento.'],
-  ['Posso cancelar minha assinatura?','A assinatura tem prazo definido. Para não renovar, deixe de realizar o próximo pagamento. Para dúvidas sobre uma compra, consulte a central.'],
-  ['Quais formas de pagamento são aceitas?','O checkout dos planos utiliza Pix. Outras modalidades dependem da disponibilidade do processador.']
+  ['Posso renovar minha assinatura?','Sim. A renovação preserva as configurações da instância.']
 ];
 
-function Plans({plans}:{plans:Plan[]}) {
+function Plans({plans}:{plans:Plan[]}){
   const [annual,setAnnual]=useState(false);
-  const bases=['nexpay-bot-iniciante','nexpay-bot-profissional','nexpay-bot-enterprise'];
-  const names=['Starter','Pro','Business'];
-  return <section className="section" id="planos"><div className="wrap"><div className="section-heading"><p className="overline"><span/> Planos</p><h2>Um plano para cada fase da sua loja.</h2><p>Escolha a duração da sua assinatura e pague via Pix.</p></div>
-    <div className="billing" aria-label="Período de cobrança"><button aria-pressed={!annual} onClick={()=>setAnnual(false)}>Mensal</button><button aria-pressed={annual} onClick={()=>setAnnual(true)}>Anual</button></div>
-    <div className="plans-grid">{bases.map((id,i)=>{
+  const ids=['nexpay-bot-iniciante','nexpay-bot-profissional','nexpay-bot-enterprise'];
+  return <section className="section plans-section" id="planos"><div className="shell">
+    <div className="section-head plans-head"><div><p className="kicker">Assinaturas</p><h2>Escolha seu plano.</h2><p>Selecione o período e finalize a compra via Pix.</p></div>
+      <div className="period" aria-label="Período de cobrança"><button aria-pressed={!annual} onClick={()=>setAnnual(false)}>Mensal</button><button aria-pressed={annual} onClick={()=>setAnnual(true)}>Anual</button></div></div>
+    <div className="plan-grid">{ids.map((id,i)=>{
       const plan=plans.find(p=>p.basePlanId===id && (annual?p.durationDays>30:p.durationDays===30));
-      return <article className={'plan '+(i===1?'recommended':'')} key={id}><div className="plan-heading"><h3>{names[i]}</h3>{i===1&&<span>Recomendado</span>}</div>
-        <p>{['Para começar sua loja.','Para uma operação recorrente.','Para operações em crescimento.'][i]}</p>
-        <div className="plan-price">{plan?money(plan.price):'—'} <small>/ {annual?'ano':'mês'}</small></div>
-        <ul>{['Bot de vendas no Discord','Pagamentos via Pix','Gestão de estoque e entrega','Tickets e cupons','Dashboard administrativa'].map(f=><li key={f}><Check size={15}/>{f}</li>)}</ul>
-        {plan?<a className={'btn '+(i===1?'green':'border')} href={'/checkout?product='+encodeURIComponent(plan.id)}>Escolher plano <ArrowRight size={16}/></a>:<span className="unavailable">Plano indisponível</span>}
+      return <article key={id} className={'plan-card'+(i===1?' featured':'')}>
+        <div className="plan-top"><h3>{['Iniciante','Profissional','Enterprise'][i]}</h3>{i===1&&<span>Recomendado</span>}</div>
+        <p className="plan-description">{['Para começar sua loja.','Para uma operação recorrente.','Para operações em crescimento.'][i]}</p>
+        <div className="price">{plan?money(plan.price):'—'} <small>/ {annual?'ano':'mês'}</small></div>
+        {plan?<a className={'button '+(i===1?'primary':'outline')} href={'/checkout?product='+encodeURIComponent(plan.id)}>Escolher plano <ArrowRight size={16}/></a>:<p>Plano indisponível</p>}
+        <div className="plan-includes"><p>Recursos da plataforma</p>{['Bot de vendas no Discord','Pagamentos via Pix','Gestão de produtos e estoque','Tickets e dashboard'].map(f=><span key={f}><Check size={16}/>{f}</span>)}</div>
       </article>;
-    })}</div><p className="fineprint">Os valores são os cadastrados no checkout. A assinatura é ativada após a confirmação do Pix.</p>
+    })}</div><p className="plan-note">A assinatura é ativada após a confirmação do pagamento.</p>
   </div></section>;
 }
 
-export function Landing() {
-  const [data,setData]=useState<LandingData|null>(null);
-  const [catalogError,setCatalogError]=useState(false);
-  const [attempt,setAttempt]=useState(0);
-  const [health,setHealth]=useState<string>('checking');
-  const [discordUrl,setDiscordUrl]=useState('/auth/discord?direct=1&return=%2F');
+
+export function Landing(){
+  const [plans,setPlans]=useState<Plan[]>(fallback);
+  const [support,setSupport]=useState('/central');
+  const [health,setHealth]=useState('unknown');
   useEffect(()=>{
     const controller=new AbortController();
-    fetch('/api/public/landing',{signal:controller.signal,cache:'no-store'}).then(r=>{if(!r.ok)throw Error();return r.json()}).then((result:LandingData)=>{
-      if(!Array.isArray(result.plans) || !result.stats) throw Error();
-      setData(result); setCatalogError(false);
-    }).catch(()=>{if(!controller.signal.aborted) setCatalogError(true)});
-    fetch('/api/status/health',{signal:controller.signal}).then(r=>{if(!r.ok)throw Error();return r.json()}).then(d=>setHealth(d.status)).catch(()=>setHealth('unknown'));
-    fetch('/api/public/config',{signal:controller.signal}).then(r=>r.json()).then(d=>{
-      if(typeof d.supportInvite==='string' && /^https:\/\/(?:discord\.gg\/|(?:www\.)?discord\.com\/invite\/)[\w-]+\/?$/i.test(d.supportInvite)) setDiscordUrl(d.supportInvite);
-    }).catch(()=>{});
+    fetch('/api/public/landing',{signal:controller.signal,cache:'no-store'}).then(r=>{if(!r.ok)throw Error();return r.json()}).then((d:LandingData)=>{if(Array.isArray(d.plans))setPlans(d.plans)}).catch(()=>{});
+    fetch('/api/public/config',{signal:controller.signal}).then(r=>r.json()).then(d=>{if(typeof d.supportInvite==='string' && /^https:\/\/(?:discord\.gg\/|(?:www\.)?discord\.com\/invite\/)[\w-]+\/?$/i.test(d.supportInvite))setSupport(d.supportInvite)}).catch(()=>{});
+    fetch('/api/status/health',{signal:controller.signal}).then(r=>r.json()).then(d=>setHealth(d.status)).catch(()=>{});
     return ()=>controller.abort();
-  },[attempt]);
-  const stats=[['Servidores ativos',data?.stats.servers],['Vendas realizadas',data?.stats.sales],['Volume transacionado',data?money(data.stats.volume):undefined],['Produtos entregues',data?.stats.delivered]];
+  },[]);
   return <><Header/><main id="inicio">
-    <section className="hero"><div className="wrap hero-layout"><div className="hero-copy">
-      <p className="hero-label"><span/> Plataforma de vendas para Discord</p>
-      <h1>Sua loja no Discord, <em>pronta para vender.</em></h1>
-      <p className="hero-description">Crie seu catálogo, receba via Pix e automatize a entrega de produtos. Tudo conectado ao seu servidor e à sua dashboard.</p>
-      <div className="hero-actions"><a className="btn green" href="#planos">Conhecer planos <ArrowRight size={17}/></a><a className="hero-link" href="#como-funciona">Como funciona <ArrowRight size={16}/></a></div>
-      <div className="hero-assurances"><span><ShieldCheck size={16}/> Pagamento via Pix</span><span><Zap size={16}/> Entrega automática</span></div>
-    </div><div className="hero-preview"><div className="preview-top"><span><img src="/assets/n.svg" alt="" width="22" height="22"/> Nex Pay</span><span>Prévia do bot</span></div><DiscordDemo/></div></div></section>
-    <section className="stats-band" aria-label="Indicadores reais da plataforma"><div className="wrap stats-grid">{stats.map(([label,value])=><div key={label}><b>{value??'—'}</b><span>{label}</span></div>)}</div></section>
-    <ProductWalkthrough/>
-    <DashboardDemo/>
-    <section className="section" id="como-funciona"><div className="wrap"><div className="section-heading"><p className="overline"><span/> Como funciona</p><h2>Comece a vender em poucos minutos.</h2></div>
-      <div className="steps">{[{icon:ReceiptText,t:'Escolha seu plano',d:'Selecione o plano ideal para sua operação.'},{icon:Settings2,t:'Configure sua loja',d:'Adicione o bot ao servidor, cadastre produtos e configure os pagamentos.'},{icon:Zap,t:'Comece a vender',d:'Publique seus produtos e deixe a automação cuidar dos pedidos.'}].map(({icon:Icon,t,d},i)=><article key={t}><div className="step-visual"><Icon size={28}/><span>0{i+1}</span></div><h3>{t}</h3><p>{d}</p></article>)}</div>
+    <section className="hero"><div className="shell hero-inner">
+      <div className="hero-copy"><p className="eyebrow"><span/> Plataforma para Discord</p>
+        <h1>Sua loja no Discord, <em>do pedido à entrega.</em></h1>
+        <p className="hero-description">Uma plataforma para criar sua loja, receber via Pix e automatizar a entrega de produtos no seu servidor.</p>
+        <div className="hero-actions"><a className="button primary" href="#planos">Conhecer planos <ArrowRight size={18}/></a><a className="button ghost" href="#como-funciona">Como funciona <ArrowDown size={16}/></a></div>
+      </div>
+      <div className="hero-art" aria-hidden="true"><img src="/assets/nex-hero.svg" alt=""/></div>
     </div></section>
-    <Plans plans={data?.plans ?? catalogPlans}/>
-    {catalogError && <div className="wrap catalog-notice" role="status">Exibindo os valores do catálogo. Não foi possível atualizar agora. <button onClick={()=>{setCatalogError(false);setAttempt(n=>n+1)}}>Tentar novamente</button></div>}
-    <section className="section faq-section" id="faq"><div className="wrap faq-grid"><div className="section-heading"><p className="overline"><span/> FAQ</p><h2>Perguntas frequentes.</h2><a className="inline-link" href="/central">Central de ajuda <ArrowUpRight size={15}/></a></div>
-      <div className="faq-list">{faq.map(([q,a])=><details key={q}><summary>{q}<ChevronDown size={18}/></summary><p>{a}</p></details>)}</div></div></section>
-    <section className="final-cta"><div className="wrap cta-inner"><div><h2>Pronto para automatizar suas vendas?</h2><p>Transforme seu servidor do Discord em uma loja completa.</p></div><div className="hero-actions"><a className="btn green" href="#planos">Começar agora <ArrowRight size={16}/></a><a className="btn border" href={discordUrl}>Entrar no Discord <ArrowUpRight size={16}/></a></div></div></section>
-  </main>
-  <footer className="footer"><div className="wrap"><div className="footer-grid"><div><Brand/><p>Automação de vendas e pagamentos para lojas no Discord.</p><a href={discordUrl}>Discord <ArrowUpRight size={14}/></a></div>
-    <div><b>Produto</b><a href="#recursos">Recursos</a><a href="#planos">Planos</a><a href="/dashboard.html">Dashboard</a><a href="/central#atualizacoes">Atualizações</a></div>
-    <div><b>Suporte</b><a href={discordUrl}>Discord</a><a href="/documentacao">Documentação</a><a href="/central#contato">Central de ajuda</a><a href="/status">Status dos serviços</a></div>
-    <div><b>Legal</b><a href="/central#termos">Termos de uso</a><a href="/central#privacidade">Privacidade</a><a href="/central#reembolso">Reembolso</a></div></div>
-    <div className="footer-bottom"><span>© {new Date().getFullYear()} Nex Pay</span><a href="/status"><i className={health==='operational'?'online':''}/>{health==='operational'?'Serviços operacionais':health==='degraded'?'Serviços degradados':'Consultar status'}</a></div>
+    <div className="integration-strip"><div className="shell strip-inner"><span>Uma operação conectada</span><div><span><Bot size={19}/> Discord</span><span><CreditCard size={19}/> Pix</span><span><Zap size={19}/> Automação</span></div></div></div>
+    <section className="section" id="recursos"><div className="shell"><div className="section-head"><p className="kicker">Recursos</p><h2>Da vitrine à entrega.</h2><p>Ferramentas para administrar sua loja em um só lugar.</p></div>
+      <div className="resource-grid">{resources.map(({icon:Icon,title,text})=><article className="resource" key={title}><span className="resource-icon"><Icon size={23} strokeWidth={1.7}/></span><h3>{title}</h3><p>{text}</p></article>)}</div>
+    </div></section>
+    <section className="section steps-section" id="como-funciona"><div className="shell"><div className="section-head"><p className="kicker">Primeiros passos</p><h2>Como começar.</h2></div>
+      <div className="steps">{steps.map(([title,text],i)=><article key={title}><span className="step-number">0{i+1}</span><h3>{title}</h3><p>{text}</p></article>)}</div>
+    </div></section>
+    <Plans plans={plans}/>
+    <section className="section faq-section" id="faq"><div className="shell faq-layout"><div className="section-head"><p className="kicker">Suporte</p><h2>Perguntas frequentes.</h2><a className="text-link" href={support}><Headphones size={17}/> Falar com o suporte <ArrowUpRight size={15}/></a></div>
+      <div className="faq-list">{questions.map(([q,a])=><details key={q}><summary>{q}<ChevronDown size={18}/></summary><p>{a}</p></details>)}</div>
+    </div></section>
+    <section className="closing"><div className="shell closing-inner"><div><h2>Pronto para abrir sua loja?</h2><p>Escolha um plano e configure seu bot.</p></div><a className="button primary" href="#planos">Ver planos <ArrowRight size={18}/></a></div></section>
+  </main><footer className="footer"><div className="shell"><div className="footer-main"><Brand/><nav aria-label="Links do rodapé"><a href="#recursos">Recursos</a><a href="#planos">Planos</a><a href="/documentacao">Documentação</a><a href="/central">Central de ajuda</a><a href="/status">Status</a></nav></div>
+    <div className="footer-bottom"><span>© {new Date().getFullYear()} Nex Pay</span><span>{health==='operational'?'Serviços operacionais':health==='degraded'?'Serviços degradados':'Consultar status dos serviços'}</span></div>
   </div></footer></>;
 }
-
-
 
