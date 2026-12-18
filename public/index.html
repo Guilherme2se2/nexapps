@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Nex Pay reúne pagamentos Pix, bots de vendas para Discord e gestão financeira para o seu negócio.">
-  <meta name="theme-color" content="#f7f8f5">
+  <meta name="theme-color" content="#080b0a">
   <title>Nex Pay | Pagamentos e vendas para negócios</title>
   <link rel="icon" href="/assets/n.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -19,90 +19,84 @@
       <nav class="desktop-nav" aria-label="Navegação principal">
         <a href="#solucoes">Soluções</a><a href="#como-funciona">Como funciona</a><a href="#planos">Planos</a><a href="#taxas">Taxas</a>
       </nav>
-      <div class="header-actions">
-        <a class="login-link" href="/login">Entrar</a>
-        <a class="button primary" href="/dashboard.html">Área do cliente <span aria-hidden="true">↗</span></a>
-      </div>
-      <details class="mobile-nav">
-        <summary aria-label="Abrir navegação">Menu</summary>
-        <nav aria-label="Navegação móvel"><a href="#solucoes">Soluções</a><a href="#como-funciona">Como funciona</a><a href="#planos">Planos</a><a href="#taxas">Taxas</a><a href="#perguntas">Perguntas</a><a href="/login">Entrar</a></nav>
-      </details>
+      <div class="header-actions"><a class="login-link" href="/login">Entrar</a><a class="button primary" href="/dashboard.html">Área do cliente <span aria-hidden="true">↗</span></a></div>
+      <details class="mobile-nav"><summary>Menu</summary><nav aria-label="Navegação móvel"><a href="#solucoes">Soluções</a><a href="#como-funciona">Como funciona</a><a href="#planos">Planos</a><a href="#taxas">Taxas</a><a href="#perguntas">Perguntas</a><a href="/login">Entrar</a><a href="/dashboard.html">Área do cliente</a></nav></details>
     </div>
   </header>
   <main>
     <section class="home-hero">
-      <div class="shell hero-grid">
-        <div class="hero-copy">
-          <p class="eyebrow"><span></span> Plataforma Nex Pay</p>
-          <h1>Seu negócio, com pagamentos <em>em movimento.</em></h1>
-          <p class="hero-description">Receba via Pix, automatize vendas no Discord e acompanhe sua operação em um só lugar.</p>
-          <div class="action-row">
-            <a class="button primary" href="/login">Criar conta <span aria-hidden="true">↗</span></a>
-            <a class="button secondary" href="#solucoes">Explorar soluções <span aria-hidden="true">↓</span></a>
+      <div class="hero-backdrop" aria-hidden="true"></div>
+      <div class="shell hero-content">
+        <p class="hero-kicker"><span></span> Plataforma Nex Pay</p>
+        <h1>Venda no Discord.<br><em>Receba com Pix.</em></h1>
+        <p class="hero-description">Uma plataforma para automatizar suas vendas, receber pagamentos e acompanhar seu negócio.</p>
+        <div class="action-row"><a class="button primary" href="/login">Criar conta <span aria-hidden="true">↗</span></a><a class="button outline" href="#planos">Conhecer planos <span aria-hidden="true">↓</span></a></div>
+      </div>
+    </section>
+    <div class="capabilities" aria-label="Recursos principais"><div class="shell capability-strip"><span>Pagamentos Pix</span><span>Bots para Discord</span><span>Gestão financeira</span><span>API e webhooks</span></div></div>
+    <section class="section solutions" id="solucoes">
+      <div class="shell editorial">
+        <div class="section-marker"><span>01</span> Soluções</div>
+        <div id="recursos">
+          <h2>Uma operação conectada.</h2>
+          <p class="lead">Da primeira cobrança ao acompanhamento das vendas, organize sua operação em um só lugar.</p>
+          <div class="solution-rows">
+            <article class="solution-row"><span class="row-index">01 /</span><h3>Pix automático</h3><p>Gere cobranças e acompanhe a confirmação dos pagamentos pelo painel.</p></article>
+            <article class="solution-row"><span class="row-index">02 /</span><h3>Bots de vendas</h3><p>Publique produtos, organize carrinhos e configure tickets no Discord. <a href="#planos">Ver planos →</a></p></article>
+            <article class="solution-row"><span class="row-index">03 /</span><h3>Dashboard</h3><p>Consulte saldo, vendas e relatórios da sua conta.</p></article>
+            <article class="solution-row"><span class="row-index">04 /</span><h3>API e webhooks</h3><p>Conecte seus sistemas aos eventos de pagamento.</p></article>
           </div>
-        </div>
-        <div class="hero-art"><img src="/assets/nex-home-mark.svg" alt="" width="600" height="490"></div>
-      </div>
-    </section>
-    <section class="capabilities" aria-label="Recursos principais">
-      <div class="shell capability-grid">
-        <div><span class="cap-number">01</span><b>Pagamentos Pix</b><small>Cobranças e confirmações</small></div>
-        <div><span class="cap-number">02</span><b>Vendas no Discord</b><small>Bots e atendimento</small></div>
-        <div><span class="cap-number">03</span><b>Gestão financeira</b><small>Saldo, vendas e relatórios</small></div>
-        <div><span class="cap-number">04</span><b>Integrações</b><small>API e webhooks</small></div>
-      </div>
-    </section>
-    <section class="section" id="recursos">
-      <div class="shell">
-        <div class="section-heading" id="solucoes"><div><p class="eyebrow">Soluções</p><h2>Ferramentas para sua operação</h2></div><p>Da cobrança à gestão das vendas, escolha os recursos que fazem sentido para o seu negócio.</p></div>
-        <div class="solution-grid">
-          <article class="solution-card"><div class="solution-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h4v4h-7z"/></svg></div><p class="card-label">Pagamentos</p><h3>Pix automático</h3><p>Gere cobranças e acompanhe a confirmação dos pagamentos pelo painel.</p></article>
-          <article class="solution-card"><div class="solution-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="4"/><path d="M12 7V3m-5 10h2m6 0h2m-6 4h3"/></svg></div><p class="card-label">Discord</p><h3>Bots de vendas</h3><p>Publique produtos, organize carrinhos e configure tickets no Discord.</p><a class="text-link" href="#planos">Ver planos <span aria-hidden="true">→</span></a></article>
-          <article class="solution-card"><div class="solution-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M7 16v-4m5 4V8m5 8v-6"/></svg></div><p class="card-label">Gestão</p><h3>Dashboard</h3><p>Consulte saldo, vendas e relatórios da sua conta.</p></article>
-          <article class="solution-card"><div class="solution-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m8 6-6 6 6 6m8-12 6 6-6 6m-3-15-2 18"/></svg></div><p class="card-label">Desenvolvedores</p><h3>API e webhooks</h3><p>Conecte seus sistemas aos eventos de pagamento.</p></article>
         </div>
       </div>
     </section>
     <section class="section process" id="como-funciona">
       <div class="shell">
-        <div class="section-heading"><div><p class="eyebrow">Como funciona</p><h2>Comece em três passos</h2></div></div>
+        <div class="section-marker"><span>02</span> Como funciona</div>
+        <h2>Comece em três passos.</h2>
         <div class="process-grid">
-          <article><span>01</span><h3>Crie sua conta</h3><p>Acesse a Nex Pay e entre com sua conta Discord.</p></article>
-          <article><span>02</span><h3>Configure sua operação</h3><p>Escolha um plano de bot e vincule a instância ao seu servidor.</p></article>
-          <article><span>03</span><h3>Acompanhe as vendas</h3><p>Consulte os pagamentos e gerencie seus bots no painel.</p></article>
+          <article><span>01 /</span><h3>Crie sua conta</h3><p>Acesse a Nex Pay e entre com sua conta Discord.</p></article>
+          <article><span>02 /</span><h3>Configure sua operação</h3><p>Escolha um plano de bot e vincule a instância ao seu servidor.</p></article>
+          <article><span>03 /</span><h3>Acompanhe as vendas</h3><p>Consulte os pagamentos e gerencie seus bots no painel.</p></article>
         </div>
       </div>
     </section>
-    <section class="section" id="planos">
+    <section class="section plans" id="planos">
       <div class="shell">
-        <div class="section-heading"><div><p class="eyebrow">Planos</p><h2>Bots para o seu Discord</h2></div><p>Assinaturas de 30 dias, com pagamento e renovação via Pix.</p></div>
+        <div class="section-marker"><span>03</span> Planos</div>
+        <h2>Bots para o seu Discord.</h2>
+        <p class="lead">Assinaturas de 30 dias, com pagamento e renovação via Pix.</p>
         <div class="pricing-grid">
-          <article class="price-card"><h3>Iniciante</h3><p>Para começar a vender.</p><div class="price">R$ 9,99 <small>/ mês</small></div><ul><li>Uma instância Nex Pay Bot</li><li>Acesso a Meus Bots</li><li>Renovação manual via Pix</li></ul><a class="button secondary" href="/checkout?product=nexpay-bot-iniciante">Assinar pelo Pix</a></article>
-          <article class="price-card featured"><div class="price-heading"><h3>Profissional</h3><span>Em destaque</span></div><p>Para vendas recorrentes.</p><div class="price">R$ 14,99 <small>/ mês</small></div><ul><li>Uma instância Nex Pay Bot</li><li>Acesso a Meus Bots</li><li>Renovação manual via Pix</li></ul><a class="button primary" href="/checkout?product=nexpay-bot-profissional">Assinar pelo Pix</a></article>
-          <article class="price-card"><h3>Enterprise</h3><p>Para operações em crescimento.</p><div class="price">R$ 44,99 <small>/ mês</small></div><ul><li>Uma instância Nex Pay Bot</li><li>Acesso a Meus Bots</li><li>Renovação manual via Pix</li></ul><a class="button secondary" href="/checkout?product=nexpay-bot-enterprise">Assinar pelo Pix</a></article>
+          <article class="price-card"><h3>Iniciante</h3><p>Para começar a vender.</p><div class="price">R$ 9,99 <small>/ mês</small></div><ul><li>Uma instância Nex Pay Bot</li><li>Acesso a Meus Bots</li><li>Renovação manual via Pix</li></ul><a class="button dark-outline" href="/checkout?product=nexpay-bot-iniciante">Assinar pelo Pix ↗</a></article>
+          <article class="price-card featured"><h3>Profissional</h3><p>Para vendas recorrentes.</p><div class="price">R$ 14,99 <small>/ mês</small></div><ul><li>Uma instância Nex Pay Bot</li><li>Acesso a Meus Bots</li><li>Renovação manual via Pix</li></ul><a class="button primary" href="/checkout?product=nexpay-bot-profissional">Assinar pelo Pix ↗</a></article>
+          <article class="price-card"><h3>Enterprise</h3><p>Para operações em crescimento.</p><div class="price">R$ 44,99 <small>/ mês</small></div><ul><li>Uma instância Nex Pay Bot</li><li>Acesso a Meus Bots</li><li>Renovação manual via Pix</li></ul><a class="button dark-outline" href="/checkout?product=nexpay-bot-enterprise">Assinar pelo Pix ↗</a></article>
         </div>
         <p class="section-note">A instância é criada após a confirmação do pagamento e vinculada à conta Discord usada na compra.</p>
       </div>
     </section>
-    <section class="section process" id="taxas">
-      <div class="shell rates-layout">
-        <div><p class="eyebrow">Taxas</p><h2>Taxas por modalidade</h2><p>A taxa Nex Pay é descontada do valor da venda.</p></div>
-        <div class="rate-list"><div><b>Pix</b><strong>5%</strong></div><div><b>Cartão de crédito</b><strong>5%</strong></div><div><b>Boleto</b><strong>5%</strong></div><small>Custos adicionais do processador podem se aplicar. Cartão e boleto dependem de disponibilidade no checkout.</small></div>
-      </div>
-    </section>
-    <section class="section" id="perguntas">
-      <div class="shell faq-layout">
-        <div><p class="eyebrow">Suporte</p><h2>Perguntas frequentes</h2><a class="text-link" href="/suporte">Acessar suporte →</a></div>
-        <div class="faq-list">
-          <details><summary>Quanto a Nex Pay cobra por transação?</summary><p>A taxa da Nex Pay é de 5% sobre cada venda. Custos do processador podem ser descontados separadamente.</p></details>
-          <details><summary>Quando o dinheiro fica disponível?</summary><p>O Pix fica disponível na hora. Cartão e boleto seguem os prazos do processador.</p></details>
-          <details><summary>Como funciona o login com Discord?</summary><p>Você autoriza o acesso com sua conta Discord. A Nex Pay não guarda sua senha do Discord.</p></details>
-          <details><summary>Como ativo meu bot?</summary><p>Após confirmar o Pix, acesse Meus Bots e configure a instância com os dados do seu bot Discord.</p></details>
-          <details><summary>Como entro em contato com o suporte?</summary><p>Acesse a área de suporte pelo site para solicitar atendimento.</p></details>
+    <section class="section rates" id="taxas">
+      <div class="shell editorial">
+        <div class="section-marker"><span>04</span> Taxas</div>
+        <div><h2>Taxas por modalidade.</h2><p class="lead">A taxa Nex Pay é descontada do valor da venda.</p>
+          <div class="rate-list"><div><b>Pix</b><strong>5%</strong></div><div><b>Cartão de crédito</b><strong>5%</strong></div><div><b>Boleto</b><strong>5%</strong></div></div>
+          <p class="section-note">Custos adicionais do processador podem se aplicar. Cartão e boleto dependem de disponibilidade no checkout.</p>
         </div>
       </div>
     </section>
-    <section class="closing"><div class="shell closing-inner"><div><p class="eyebrow">Nex Pay</p><h2>Pronto para começar?</h2></div><a class="button primary" href="/login">Criar conta <span aria-hidden="true">↗</span></a></div></section>
+    <section class="section faq" id="perguntas">
+      <div class="shell editorial">
+        <div class="section-marker"><span>05</span> Suporte</div>
+        <div><h2>Perguntas frequentes.</h2><a class="text-link" href="/suporte">Acessar suporte →</a>
+          <div class="faq-list">
+            <details><summary>Quanto a Nex Pay cobra por transação?</summary><p>A taxa da Nex Pay é de 5% sobre cada venda. Custos do processador podem ser descontados separadamente.</p></details>
+            <details><summary>Quando o dinheiro fica disponível?</summary><p>O Pix fica disponível na hora. Cartão e boleto seguem os prazos do processador.</p></details>
+            <details><summary>Como funciona o login com Discord?</summary><p>Você autoriza o acesso com sua conta Discord. A Nex Pay não guarda sua senha do Discord.</p></details>
+            <details><summary>Como ativo meu bot?</summary><p>Após confirmar o Pix, acesse Meus Bots e configure a instância com os dados do seu bot Discord.</p></details>
+            <details><summary>Como entro em contato com o suporte?</summary><p>Acesse a área de suporte pelo site para solicitar atendimento.</p></details>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="closing"><div class="shell closing-inner"><div><p class="hero-kicker"><span></span> Nex Pay</p><h2>Pronto para começar?</h2></div><a class="button primary" href="/login">Criar conta ↗</a></div></section>
   </main>
   <footer class="home-footer"><div class="shell footer-inner"><a class="wordmark" href="/"><img src="/assets/n.svg" alt="">Nex Pay</a><span>© 2026 Nex Pay</span><nav aria-label="Links do rodapé"><a href="/termos">Termos</a><a href="/privacidade">Privacidade</a><a href="/suporte">Suporte</a><a href="/status">Status</a></nav></div></footer>
   <script src="/assets/landing-home.js" defer></script>
