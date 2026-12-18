@@ -172,11 +172,12 @@ export function Landing() {
   const stats=[['Servidores ativos',data?.stats.servers],['Vendas realizadas',data?.stats.sales],['Volume transacionado',data?money(data.stats.volume):undefined],['Produtos entregues',data?.stats.delivered]];
   return <><Header/><main id="inicio">
     <section className="hero"><div className="wrap hero-layout"><div className="hero-copy">
-      <p className="hero-label"><span/> Vendas para Discord</p>
-      <h1>Venda no Discord.<br/>Receba com <em>Pix.</em></h1>
-      <p className="hero-description">Configure sua loja, receba pagamentos e entregue produtos pelo bot. Acompanhe pedidos e saldo na dashboard da Nex Pay.</p>
-      <div className="hero-actions"><a className="btn green" href="#planos">Ver planos <ArrowRight size={17}/></a><a className="btn border" href="#como-funciona">Como funciona</a></div>
-    </div><DiscordDemo/></div></section>
+      <p className="hero-label"><span/> Plataforma de vendas para Discord</p>
+      <h1>Sua loja no Discord, <em>pronta para vender.</em></h1>
+      <p className="hero-description">Crie seu catálogo, receba via Pix e automatize a entrega de produtos. Tudo conectado ao seu servidor e à sua dashboard.</p>
+      <div className="hero-actions"><a className="btn green" href="#planos">Conhecer planos <ArrowRight size={17}/></a><a className="hero-link" href="#como-funciona">Como funciona <ArrowRight size={16}/></a></div>
+      <div className="hero-assurances"><span><ShieldCheck size={16}/> Pagamento via Pix</span><span><Zap size={16}/> Entrega automática</span></div>
+    </div><div className="hero-preview"><div className="preview-top"><span><img src="/assets/n.svg" alt="" width="22" height="22"/> Nex Pay</span><span>Prévia do bot</span></div><DiscordDemo/></div></div></section>
     <section className="stats-band" aria-label="Indicadores reais da plataforma"><div className="wrap stats-grid">{stats.map(([label,value])=><div key={label}><b>{value??'—'}</b><span>{label}</span></div>)}</div></section>
     <ProductWalkthrough/>
     <DashboardDemo/>
