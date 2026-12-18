@@ -30,31 +30,6 @@ function Header() {
   </div></header>;
 }
 
-function BrandArtwork() {
-  return <svg className="brand-artwork" viewBox="15 0 260 250" aria-hidden="true">
-    <defs>
-      <linearGradient id="n-face" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#b5ffcf"/><stop offset=".35" stopColor="#49e992"/><stop offset=".72" stopColor="#16a963"/><stop offset="1" stopColor="#087c49"/></linearGradient>
-      <linearGradient id="n-edge" x1="0" y1="0" x2="0" y2="1"><stop stopColor="#38ce81"/><stop offset="1" stopColor="#07512f"/></linearGradient>
-    </defs>
-    <g transform="translate(35 0) skewY(-7)">
-      <path d="M36 214 60 62 78 71 54 223Z M95 73 155 164 187 166 126 76Z M183 55 210 55 229 64 202 64Z" fill="url(#n-edge)"/>
-      <path d="M36 214 60 62H105L166 153 181 55H210L187 207H142L82 116 67 214Z" fill="url(#n-face)"/>
-      <path d="M60 62H105L166 153M181 55H210M36 214H67L82 116" fill="none" stroke="#b4ffd1" strokeOpacity=".7" strokeWidth="1.5"/>
-    </g>
-  </svg>;
-}
-
-function HeroArtwork() {
-  return <div className="hero-artwork" aria-label="Fluxo ilustrativo de vendas">
-    <div className="artwork-mark"><BrandArtwork/><span className="artwork-coordinate">NEX PAY / SISTEMA DE VENDAS</span></div>
-    <div className="artwork-flow"><div className="flow-caption"><span className="flow-dot"/> Fluxo de venda</div>
-      {([{icon:ShoppingBag,title:'Pedido criado',desc:'Produto selecionado'},{icon:CircleDollarSign,title:'Pix confirmado',desc:'Pagamento aprovado'},{icon:Package,title:'Entrega automática',desc:'Produto enviado ao cliente'}]).map(({icon:Icon,title,desc},i)=><div className="flow-row" key={title}>
-        <span className="flow-icon"><Icon size={19}/></span><div><b>{title}</b><small>{desc}</small></div><span className="flow-number">0{i+1}</span>
-      </div>)}
-    </div>
-  </div>;
-}
-
 function ProductWalkthrough() {
   const [active,setActive]=useState(0);
   const selected=features[active];
@@ -69,36 +44,32 @@ function ProductWalkthrough() {
 }
 
 function NitroArt() {
-  return <svg className="nitro-art" viewBox="0 0 240 100" preserveAspectRatio="xMidYMid slice" aria-label="Arte ilustrativa do produto Nitro" role="img">
-    <rect width="240" height="100" rx="8" fill="#29233e"/>
-    <path d="M0 76 68 0h35L21 100H0zm93 24L173 0h29l-80 100z" fill="#3b3158"/>
-    <path d="M94 32q11-7 23-7l3 5 7-5q13 0 24 7l8 34-15 8-6-8q-16 6-32 0l-6 8-15-8z" fill="#b59aff"/>
-    <ellipse cx="109" cy="49" rx="5" ry="6" fill="#302447"/><ellipse cx="136" cy="49" rx="5" ry="6" fill="#302447"/>
+  return <svg className="nitro-art" viewBox="0 0 48 48" aria-hidden="true">
+    <rect width="48" height="48" rx="10" fill="#39324f"/>
+    <path d="M12 15q5-4 11-4l2 3 3-3q6 0 10 4l4 17-8 4-3-4q-7 3-14 0l-3 4-8-4z" fill="#b9a5ef"/>
+    <ellipse cx="18" cy="24" rx="2.5" ry="3" fill="#39324f"/><ellipse cx="30" cy="24" rx="2.5" ry="3" fill="#39324f"/>
   </svg>;
 }
 
 function DiscordDemo() {
-  const [step,setStep] = useState(2);
-  const [playing,setPlaying] = useState(true);
+  const [step,setStep] = useState(0);
   const reduced = useReducedMotion();
-  useEffect(()=>{ if(reduced || !playing) return; const id=window.setInterval(()=>setStep(s=>(s+1)%3),4500); return ()=>window.clearInterval(id); },[reduced,playing]);
   return <div className="discord-stage">
     <div className="discord-window">
-      <div className="window-bar"><span className="window-dots"><i/><i/><i/></span><span>Loja do servidor</span><span/></div>
-      <div className="discord-body"><aside className="discord-rail" aria-hidden="true"><img src="/assets/n.svg" alt=""/><span/><span/><span/></aside>
-        <div className="discord-channel"><div className="channel-head"># <b>loja</b><span>Produtos digitais</span></div>
+      <div className="discord-body">
+        <div className="discord-channel"><div className="channel-head"><span className="channel-hash">#</span> <b>loja</b><span>Produtos digitais</span></div>
           <div className="message"><img className="bot-avatar" src="/assets/n.svg" alt=""/><div className="message-content">
             <div className="bot-name"><b className="typing">Nex Pay</b> <span>APP</span><small>Hoje</small></div>
-            <div className="product-embed"><NitroArt/><strong>Nitro Mensal</strong><p>Assinatura digital para Discord.</p>
+            <div className="product-embed"><div className="product-heading"><NitroArt/><div><strong>Nitro Mensal</strong><p>Assinatura digital para Discord.</p></div></div>
               <div className="embed-meta"><span>Preço <b>R$ 19,90</b></span><span>Estoque <b>Disponível</b></span></div>
             </div>
-            <button className="demo-buy" onClick={()=>setStep(1)}>Comprar agora <ArrowRight size={13}/></button>
+            <button className="demo-buy" onClick={()=>setStep(s=>(s+1)%3)}>{step===0?'Simular compra':step===1?'Confirmar entrega':'Reiniciar prévia'} <ArrowRight size={13}/></button>
           </div></div>
         </div>
       </div>
     </div>
     <div className="demo-notices"><AnimatePresence>{step>0 && <motion.div className="demo-toast" key="payment" initial={reduced?false:{opacity:0,y:8}} animate={{opacity:1,y:0}} exit={{opacity:0}}><CheckCircle2 size={20}/><div><b>Pagamento aprovado</b><small>+ R$ 19,90 · Pix</small></div></motion.div>}{step>1 && <motion.div className="demo-toast" key="delivery" initial={reduced?false:{opacity:0,y:8}} animate={{opacity:1,y:0}} exit={{opacity:0}}><Package size={20}/><div><b>Entrega confirmada</b><small>Produto entregue com sucesso</small></div></motion.div>}</AnimatePresence></div>
-    <div className="demo-caption">Demonstração interativa {!reduced && <button onClick={()=>setPlaying(!playing)}>{playing?'Pausar':'Reproduzir'}</button>}</div>
+    <div className="demo-caption">Prévia interativa do bot</div>
   </div>;
 }
 
@@ -106,7 +77,7 @@ const features: {title:string; description:string; icon:LucideIcon; kind:string}
   {title:'Vendas automáticas',description:'Do pedido ao checkout, acompanhe cada etapa.',icon:ShoppingBag,kind:'checkout'},
   {title:'Pagamentos via Pix',description:'Gere cobranças e acompanhe a confirmação.',icon:CircleDollarSign,kind:'pix'},
   {title:'Gestão de estoque',description:'Organize itens e controle a disponibilidade.',icon:Package,kind:'stock'},
-  {title:'Dashboard inteligente',description:'Consulte vendas e faturamento da sua conta.',icon:BarChart3,kind:'chart'},
+  {title:'Dashboard da loja',description:'Consulte vendas e faturamento da sua conta.',icon:BarChart3,kind:'chart'},
   {title:'Sistema de tickets',description:'Atenda clientes em canais privados no Discord.',icon:Ticket,kind:'ticket'},
   {title:'Personalização',description:'Configure mensagens, painéis e a identidade da loja.',icon:Palette,kind:'color'},
   {title:'Cupons de desconto',description:'Crie códigos promocionais para seus produtos.',icon:CreditCard,kind:'coupon'},
@@ -200,15 +171,14 @@ export function Landing() {
   },[attempt]);
   const stats=[['Servidores ativos',data?.stats.servers],['Vendas realizadas',data?.stats.sales],['Volume transacionado',data?money(data.stats.volume):undefined],['Produtos entregues',data?.stats.delivered]];
   return <><Header/><main id="inicio">
-    <section className="hero"><div className="wrap hero-inner"><div className="hero-copy">
-      <p className="status-pill"><i/> Plataforma de vendas para Discord</p>
-      <h1>Sua loja no Discord.<br/><em>Vendas no automático.</em></h1>
-      <p className="hero-description">Receba via Pix, entregue produtos e acompanhe sua operação em um só lugar com a Nex Pay.</p>
-      <div className="hero-actions"><a className="btn green" href="#planos">Escolher um plano <ArrowRight size={17}/></a><a className="btn border" href="#demonstracao">Ver como funciona <ArrowDown size={16}/></a></div>
-    </div><HeroArtwork/></div></section>
+    <section className="hero"><div className="wrap hero-layout"><div className="hero-copy">
+      <p className="hero-label"><span/> Vendas para Discord</p>
+      <h1>Venda no Discord.<br/>Receba com <em>Pix.</em></h1>
+      <p className="hero-description">Configure sua loja, receba pagamentos e entregue produtos pelo bot. Acompanhe pedidos e saldo na dashboard da Nex Pay.</p>
+      <div className="hero-actions"><a className="btn green" href="#planos">Ver planos <ArrowRight size={17}/></a><a className="btn border" href="#como-funciona">Como funciona</a></div>
+    </div><DiscordDemo/></div></section>
     <section className="stats-band" aria-label="Indicadores reais da plataforma"><div className="wrap stats-grid">{stats.map(([label,value])=><div key={label}><b>{value??'—'}</b><span>{label}</span></div>)}</div></section>
     <ProductWalkthrough/>
-    <section className="section demo-section" id="demonstracao"><div className="wrap demo-layout"><div className="section-heading"><p className="overline"><span/> Na prática</p><h2>Da compra à entrega.</h2><p>Veja como o cliente recebe a confirmação de pagamento dentro do Discord.</p><a className="inline-link" href="#planos">Conhecer planos <ArrowRight size={16}/></a></div><DiscordDemo/></div></section>
     <DashboardDemo/>
     <section className="section" id="como-funciona"><div className="wrap"><div className="section-heading"><p className="overline"><span/> Como funciona</p><h2>Comece a vender em poucos minutos.</h2></div>
       <div className="steps">{[{icon:ReceiptText,t:'Escolha seu plano',d:'Selecione o plano ideal para sua operação.'},{icon:Settings2,t:'Configure sua loja',d:'Adicione o bot ao servidor, cadastre produtos e configure os pagamentos.'},{icon:Zap,t:'Comece a vender',d:'Publique seus produtos e deixe a automação cuidar dos pedidos.'}].map(({icon:Icon,t,d},i)=><article key={t}><div className="step-visual"><Icon size={28}/><span>0{i+1}</span></div><h3>{t}</h3><p>{d}</p></article>)}</div>
