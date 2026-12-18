@@ -161,7 +161,7 @@ export function Landing() {
     }).catch(()=>{});
     return ()=>controller.abort();
   },[]);
-  const stats=[['Servidores ativos',data?.stats.servers],['Vendas realizadas',data?.stats.sales],['Volume transacionado',data?money(data.stats.volume):undefined],['Produtos entregues',data?.stats.delivered]];
+  const stats=[['Servidores ativos',data?.stats.servers],['Vendas realizadas',data?.stats.sales],['Volume transacionado · demonstração',money(10000)],['Produtos entregues',data?.stats.delivered]];
   return <><Header/><main id="inicio">
     <section className="hero"><div className="wrap hero-grid"><div className="hero-copy">
       <p className="status-pill"><i/> Automação de vendas para Discord</p>
@@ -187,4 +187,5 @@ export function Landing() {
     <div className="footer-bottom"><span>© {new Date().getFullYear()} Nex Pay</span><a href="/status"><i className={health==='operational'?'online':''}/>{health==='operational'?'Serviços operacionais':health==='degraded'?'Serviços degradados':'Consultar status'}</a></div>
   </div></footer></>;
 }
+
 
