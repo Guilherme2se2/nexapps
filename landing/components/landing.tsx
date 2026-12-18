@@ -2,12 +2,16 @@
 
 import { useEffect, useState } from 'react';
 import dynamic from 'next/dynamic';
+import catalog from '../../src/bot-plans.json';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { Activity, ArrowDown, ArrowRight, ArrowUpRight, BarChart3, Bot, Check, CheckCircle2, ChevronDown, CircleDollarSign, ClipboardList, CreditCard, FileText, Headphones, LayoutDashboard, LifeBuoy, Menu, Package, Palette, ReceiptText, Settings2, ShieldCheck, ShoppingBag, Ticket, Wallet, X, Zap, type LucideIcon } from 'lucide-react';
 const ChartVisual = dynamic(() => import('./charts').then(m=>m.ChartVisual), { ssr:false, loading:()=> <div className="chart-placeholder"/> });
 
 type Plan = { id: string; name: string; price: number; durationDays: number; basePlanId: string };
 type LandingData = { stats: { servers: number; sales: number; volume: number; delivered: number }; plans: Plan[] };
+const catalogPlans: Plan[] = catalog.filter(p=>p.active).map(p=>({
+  id:p.id, name:p.name, price:p.price, durationDays:p.durationDays, basePlanId:('basePlanId' in p ? p.basePlanId : p.id) || p.id
+}));
 const money = (value: number) => value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 const nav = [['Início','#inicio'],['Recursos','#recursos'],['Como funciona','#como-funciona'],['Planos','#planos'],['FAQ','#faq']];
 const labels = ['Visão geral','Produtos','Vendas','Configurações'];
@@ -178,17 +182,22 @@ function Plans({plans}:{plans:Plan[]}) {
 
 export function Landing() {
   const [data,setData]=useState<LandingData|null>(null);
+  const [catalogError,setCatalogError]=useState(false);
+  const [attempt,setAttempt]=useState(0);
   const [health,setHealth]=useState<string>('checking');
   const [discordUrl,setDiscordUrl]=useState('/auth/discord?direct=1&return=%2F');
   useEffect(()=>{
     const controller=new AbortController();
-    fetch('/api/public/landing',{signal:controller.signal}).then(r=>{if(!r.ok)throw Error();return r.json()}).then(setData).catch(()=>{});
+    fetch('/api/public/landing',{signal:controller.signal,cache:'no-store'}).then(r=>{if(!r.ok)throw Error();return r.json()}).then((result:LandingData)=>{
+      if(!Array.isArray(result.plans) || !result.stats) throw Error();
+      setData(result); setCatalogError(false);
+    }).catch(()=>{if(!controller.signal.aborted) setCatalogError(true)});
     fetch('/api/status/health',{signal:controller.signal}).then(r=>{if(!r.ok)throw Error();return r.json()}).then(d=>setHealth(d.status)).catch(()=>setHealth('unknown'));
     fetch('/api/public/config',{signal:controller.signal}).then(r=>r.json()).then(d=>{
       if(typeof d.supportInvite==='string' && /^https:\/\/(?:discord\.gg\/|(?:www\.)?discord\.com\/invite\/)[\w-]+\/?$/i.test(d.supportInvite)) setDiscordUrl(d.supportInvite);
     }).catch(()=>{});
     return ()=>controller.abort();
-  },[]);
+  },[attempt]);
   const stats=[['Servidores ativos',data?.stats.servers],['Vendas realizadas',data?.stats.sales],['Volume transacionado',data?money(data.stats.volume):undefined],['Produtos entregues',data?.stats.delivered]];
   return <><Header/><main id="inicio">
     <section className="hero"><div className="wrap hero-inner"><div className="hero-copy">
@@ -204,7 +213,8 @@ export function Landing() {
     <section className="section" id="como-funciona"><div className="wrap"><div className="section-heading"><p className="overline"><span/> Como funciona</p><h2>Comece a vender em poucos minutos.</h2></div>
       <div className="steps">{[{icon:ReceiptText,t:'Escolha seu plano',d:'Selecione o plano ideal para sua operação.'},{icon:Settings2,t:'Configure sua loja',d:'Adicione o bot ao servidor, cadastre produtos e configure os pagamentos.'},{icon:Zap,t:'Comece a vender',d:'Publique seus produtos e deixe a automação cuidar dos pedidos.'}].map(({icon:Icon,t,d},i)=><article key={t}><div className="step-visual"><Icon size={28}/><span>0{i+1}</span></div><h3>{t}</h3><p>{d}</p></article>)}</div>
     </div></section>
-    <Plans plans={data?.plans||[]}/>
+    <Plans plans={data?.plans ?? catalogPlans}/>
+    {catalogError && <div className="wrap catalog-notice" role="status">Exibindo os valores do catálogo. Não foi possível atualizar agora. <button onClick={()=>{setCatalogError(false);setAttempt(n=>n+1)}}>Tentar novamente</button></div>}
     <section className="section faq-section" id="faq"><div className="wrap faq-grid"><div className="section-heading"><p className="overline"><span/> FAQ</p><h2>Perguntas frequentes.</h2><a className="inline-link" href="/central">Central de ajuda <ArrowUpRight size={15}/></a></div>
       <div className="faq-list">{faq.map(([q,a])=><details key={q}><summary>{q}<ChevronDown size={18}/></summary><p>{a}</p></details>)}</div></div></section>
     <section className="final-cta"><div className="wrap cta-inner"><div><h2>Pronto para automatizar suas vendas?</h2><p>Transforme seu servidor do Discord em uma loja completa.</p></div><div className="hero-actions"><a className="btn green" href="#planos">Começar agora <ArrowRight size={16}/></a><a className="btn border" href={discordUrl}>Entrar no Discord <ArrowUpRight size={16}/></a></div></div></section>

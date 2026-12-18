@@ -1,0 +1,8 @@
+[
+  {"id":"nexpay-bot-iniciante","name":"Iniciante","description":"Plano mensal para começar com seu bot Discord.","price":9.99,"active":true,"kind":"bot-plan","durationDays":30},
+  {"id":"nexpay-bot-profissional","name":"Profissional","description":"Plano mensal com recursos avançados para seu bot Discord.","price":14.99,"active":true,"kind":"bot-plan","durationDays":30},
+  {"id":"nexpay-bot-enterprise","name":"Enterprise","description":"Plano mensal completo para seu bot Discord.","price":44.99,"active":true,"kind":"bot-plan","durationDays":30},
+  {"id":"nexpay-bot-iniciante-anual","basePlanId":"nexpay-bot-iniciante","name":"Iniciante anual","description":"Plano anual para seu bot Discord.","price":119.88,"active":true,"kind":"bot-plan","durationDays":365},
+  {"id":"nexpay-bot-profissional-anual","basePlanId":"nexpay-bot-profissional","name":"Profissional anual","description":"Plano anual para seu bot Discord.","price":179.88,"active":true,"kind":"bot-plan","durationDays":365},
+  {"id":"nexpay-bot-enterprise-anual","basePlanId":"nexpay-bot-enterprise","name":"Enterprise anual","description":"Plano anual para seu bot Discord.","price":539.88,"active":true,"kind":"bot-plan","durationDays":365}
+]
