@@ -100,95 +100,13 @@
   animation: none;
 }
 .landing .hero-note svg { width: 16px; height: 16px; color: var(--green); }
-.landing .hero-visual {
-  position: relative;
+.landing .hero-art {
   min-width: 0;
-  min-height: 440px;
-  display: grid;
-  place-items: center;
-  padding: 30px 35px 45px;
-  isolation: isolate;
-  border: 1px solid #cddfd0;
+  min-height: clamp(350px, 34vw, 530px);
   border-radius: 26px;
-  background: #dcebdd;
-  overflow: hidden;
+  background: #080a09 url("/assets/nex-hero-emerald-v1.png") 72% center / cover no-repeat;
+  border: 1px solid #263b30;
 }
-.landing .preview-orbit {
-  position: absolute;
-  z-index: -1;
-  border: 1px solid rgba(46,112,72,.19);
-  border-radius: 50%;
-  pointer-events: none;
-}
-.landing .orbit-one { width: 115%; aspect-ratio: 1; top: -42%; right: -42%; }
-.landing .orbit-two { width: 100%; aspect-ratio: 1; top: -32%; right: -33%; }
-.landing .preview-window {
-  position: relative;
-  width: min(100%, 440px);
-  padding: 0;
-  border: 1px solid #39473e;
-  border-radius: 17px;
-  background: #152019;
-  color: #f3f7f3;
-  box-shadow: 0 24px 45px rgba(26,57,36,.22);
-  transform: rotate(-2deg);
-  overflow: hidden;
-}
-.landing .preview-top, .landing .preview-brand, .landing .preview-heading,
-.landing .preview-transactions span, .landing .preview-receipt {
-  display: flex;
-  align-items: center;
-}
-.landing .preview-top {
-  justify-content: space-between;
-  padding: 13px 17px;
-  border-bottom: 1px solid #354138;
-}
-.landing .preview-brand { gap: 8px; font-size: 14px; font-weight: 700; }
-.landing .preview-brand img { width: 25px; height: 25px; }
-.landing .preview-label { color: #a5b5a8; font-size: 11px; }
-.landing .preview-content { padding: 18px; }
-.landing .preview-heading { justify-content: space-between; color: #e7f0e8; font-size: 15px; font-weight: 650; }
-.landing .preview-heading svg { width: 16px; height: 16px; color: #a2b3a5; }
-.landing .preview-balance {
-  display: grid;
-  gap: 4px;
-  margin-top: 14px;
-  padding: 15px;
-  border: 1px solid #38473b;
-  border-radius: 11px;
-  background: #202e24;
-}
-.landing .preview-balance span, .landing .preview-balance small,
-.landing .preview-transactions span { color: #aebeb0; font-size: 12px; }
-.landing .preview-balance strong { font-size: clamp(24px, 2.6vw, 37px); letter-spacing: -.055em; line-height: 1.2; }
-.landing .preview-balance small { display: flex; align-items: center; gap: 5px; }
-.landing .preview-balance small svg { width: 13px; height: 13px; }
-.landing .preview-chart { height: 70px; margin: 10px 0; }
-.landing .preview-chart svg { width: 100%; height: 100%; overflow: visible; }
-.landing .chart-grid-line { fill: none; stroke: #344238; stroke-width: 1; }
-.landing .chart-line-path { fill: none; stroke: #54d99b; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
-.landing .preview-transactions { display: grid; gap: 6px; font-size: 12px; }
-.landing .preview-transactions b { color: #e9f1e9; }
-.landing .preview-transactions span { justify-content: space-between; border-top: 1px solid #344238; padding-top: 5px; }
-.landing .preview-transactions strong { color: #c5e9d0; font-weight: 600; }
-.landing .preview-receipt {
-  position: absolute;
-  right: 12px;
-  bottom: 16px;
-  gap: 9px;
-  padding: 10px 15px;
-  border: 1px solid #d0dfd3;
-  border-radius: 12px;
-  background: #fff;
-  color: var(--text);
-  box-shadow: 0 9px 22px rgba(35,67,43,.15);
-}
-.landing .receipt-icon { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: #e0f3e7; color: var(--green); }
-.landing .receipt-icon svg { width: 17px; height: 17px; }
-.landing .preview-receipt b, .landing .preview-receipt small { display: block; line-height: 1.35; }
-.landing .preview-receipt b { font-size: 13px; }
-.landing .preview-receipt small { font-size: 11px; color: var(--muted); }
 .landing .feature-strip { background: #fff; border-block: 1px solid var(--border); padding: 18px 0; }
 .landing .strip-grid { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); }
 .landing .strip-grid > div { display: flex; align-items: center; gap: 12px; padding: 6px 20px; }
@@ -216,7 +134,7 @@
 .landing .reveal { opacity: 1; transform: none; }
 @media (max-width: 900px) {
   .landing .hero-layout { gap: 24px; }
-  .landing .hero-visual { min-height: 365px; padding: 20px 20px 38px; }
+  .landing .hero-art { min-height: 340px; }
   .landing .hero h1 { font-size: clamp(37px, 5.4vw, 52px); }
   .landing .strip-grid > div { padding-inline: 10px; }
 }
@@ -229,11 +147,7 @@
   .landing .hero .hero-actions { margin-top: 20px; gap: 8px; }
   .landing .hero .btn { padding-inline: 14px; min-height: 46px; font-size: 14px; }
   .landing .hero .hero-note { margin-top: 12px; }
-  .landing .hero-visual { min-height: 0; padding: 18px 22px 36px; border-radius: 18px; }
-  .landing .preview-window { max-width: 390px; transform: none; }
-  .landing .preview-content { padding: 13px; }
-  .landing .preview-chart { height: 45px; }
-  .landing .preview-receipt { right: 7px; bottom: 6px; padding: 6px 9px; }
+  .landing .hero-art { min-height: 230px; border-radius: 18px; }
   .landing .strip-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px 0; }
   .landing .strip-grid > div:nth-child(3) { border-left: 0; }
   .landing .footer-links { flex-wrap: wrap; gap: 12px; }
@@ -250,6 +164,5 @@
   .landing .nav .brand { font-size: 14px; gap: 5px; }
   .landing .nav .brand-mark { width: 23px; height: 23px; }
   .landing .hero .btn { padding-inline: 11px; font-size: 13px; }
-  .landing .hero-visual { padding-inline: 12px; }
 }
 .landing .hero .title-line { display: block; }
