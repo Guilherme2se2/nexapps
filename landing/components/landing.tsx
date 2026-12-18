@@ -13,7 +13,7 @@ const nav = [['Início','#inicio'],['Recursos','#recursos'],['Como funciona','#c
 const labels = ['Visão geral','Produtos','Vendas','Configurações'];
 
 function Brand() {
-  return <a className="brand" href="#inicio" aria-label="Vendeon Apps, início"><img src="/assets/vendeon-mark.svg" alt="" width="38" height="38"/><span>Vendeon <b>Apps</b></span></a>;
+  return <a className="brand" href="#inicio" aria-label="Nex Pay, início"><img src="/assets/n.svg" alt="" width="38" height="38"/><span>Nex Pay</span></a>;
 }
 
 function Header() {
@@ -43,10 +43,10 @@ function DiscordDemo() {
   return <div className="discord-stage">
     <div className="discord-window">
       <div className="window-bar"><span className="window-dots"><i/><i/><i/></span><span>Loja do servidor</span><span/></div>
-      <div className="discord-body"><aside className="discord-rail" aria-hidden="true"><img src="/assets/vendeon-mark.svg" alt=""/><span/><span/><span/></aside>
+      <div className="discord-body"><aside className="discord-rail" aria-hidden="true"><img src="/assets/n.svg" alt=""/><span/><span/><span/></aside>
         <div className="discord-channel"><div className="channel-head"># <b>loja</b><span>Produtos digitais</span></div>
-          <div className="message"><img className="bot-avatar" src="/assets/vendeon-mark.svg" alt=""/><div className="message-content">
-            <div className="bot-name"><b className="typing">Vendeon</b> <span>APP</span><small>Hoje</small></div>
+          <div className="message"><img className="bot-avatar" src="/assets/n.svg" alt=""/><div className="message-content">
+            <div className="bot-name"><b className="typing">Nex Pay</b> <span>APP</span><small>Hoje</small></div>
             <div className="product-embed"><NitroArt/><strong>Nitro Mensal</strong><p>Assinatura digital para Discord.</p>
               <div className="embed-meta"><span>Preço <b>R$ 19,90</b></span><span>Estoque <b>Disponível</b></span></div>
             </div>
@@ -88,7 +88,7 @@ function FeatureVisual({kind}:{kind:string}) {
 function Features() {
   const reduced=useReducedMotion();
   return <section className="section" id="recursos"><div className="wrap">
-    <div className="section-heading"><p className="overline"><span/> Recursos</p><h2>Tudo que sua loja precisa.</h2><p>Do primeiro pedido à entrega final, a Vendeon cuida de cada etapa.</p></div>
+    <div className="section-heading"><p className="overline"><span/> Recursos</p><h2>Tudo que sua loja precisa.</h2><p>Do primeiro pedido à entrega final, a Nex Pay cuida de cada etapa.</p></div>
     <div className="bento">{features.map(({title,description,icon:Icon,kind},i)=><motion.article className={'feature feature-'+i} key={kind} initial={reduced?false:{opacity:0,y:12}} whileInView={{opacity:1,y:0}} viewport={{once:true,amount:.12}} transition={{duration:.25}}>
       <div className="feature-title"><span className="feature-icon"><Icon size={19}/></span><h3>{title}</h3></div><p>{description}</p><FeatureVisual kind={kind}/>
     </motion.article>)}</div><p className="fineprint">Interfaces e dados desta seção são ilustrativos.</p>
@@ -184,6 +184,7 @@ export function Landing() {
     <div><b>Produto</b><a href="#recursos">Recursos</a><a href="#planos">Planos</a><a href="/dashboard.html">Dashboard</a><a href="/central#atualizacoes">Atualizações</a></div>
     <div><b>Suporte</b><a href={discordUrl}>Discord</a><a href="/documentacao">Documentação</a><a href="/central#contato">Central de ajuda</a><a href="/status">Status dos serviços</a></div>
     <div><b>Legal</b><a href="/central#termos">Termos de uso</a><a href="/central#privacidade">Privacidade</a><a href="/central#reembolso">Reembolso</a></div></div>
-    <div className="footer-bottom"><span>© {new Date().getFullYear()} Vendeon Apps</span><a href="/status"><i className={health==='operational'?'online':''}/>{health==='operational'?'Serviços operacionais':health==='degraded'?'Serviços degradados':'Consultar status'}</a></div>
+    <div className="footer-bottom"><span>© {new Date().getFullYear()} Nex Pay</span><a href="/status"><i className={health==='operational'?'online':''}/>{health==='operational'?'Serviços operacionais':health==='degraded'?'Serviços degradados':'Consultar status'}</a></div>
   </div></footer></>;
 }
+
