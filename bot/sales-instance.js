@@ -84,8 +84,7 @@ function storefront(instance) {
   if (!products.length) {
     return v2(container(
       text(`# 🛍️ ${shopName}`), separator(),
-      text('📦 Esta loja ainda não tem produtos ativos. O responsável pode cadastrar e publicar produtos no painel da Nex Pay.'),
-      row(linkButton(`${String(process.env.APP_URL || 'https://nexapps.discloud.app').replace(/\/$/, '')}/bot-dashboard?id=${encodeURIComponent(instance.id)}`, '⚙️ Abrir painel', '⚙️'))
+      text('Nenhum produto ativo. Use /painel para cadastrar produtos.')
     ));
   }
   const select = {
@@ -103,21 +102,9 @@ function storefront(instance) {
     text(`# 🛍️ ${shopName}`),
     text('✨ Selecione um produto abaixo para consultar os detalhes e continuar pelo checkout seguro da loja.'),
     separator(),
-    text(`📦 **${products.length} produto${products.length === 1 ? '' : 's'} disponível${products.length === 1 ? '' : 'is'}** · 💳 pagamento via Pix no site`),
+    text(`📦 **${products.length} produto${products.length === 1 ? '' : 's'} disponível${products.length === 1 ? '' : 'is'}** · 💳 pagamento via Pix no Discord`),
     row(select),
     row(button(`nexpay:help:${instance.id}`, '🎫 Abrir atendimento', '🎫', 2))
-  ));
-}
-
-function selectedProductResponse(instance, product) {
-  const url = new URL('/checkout', String(process.env.APP_URL || 'https://nexapps.discloud.app'));
-  url.searchParams.set('bot', instance.id);
-  url.searchParams.set('product', product.id);
-  return v2(container(
-    text(`# 📦 ${txt(product.name, 150)}`),
-    text(`💵 **${money(product.price)}**\n\n📝 ${txt(product.description || 'Produto disponível na loja.', 900)}\n\n🔒 O pagamento é processado pelo checkout da Nex Pay. Após a confirmação, a entrega configurada para este produto é iniciada automaticamente.`),
-    separator(),
-    row(linkButton(url.toString(), '💳 Comprar via Pix', '💳'))
   ));
 }
 
@@ -1445,7 +1432,7 @@ function createSalesInstance({ instance, token, discord, store, createCheckout, 
           const productId = interaction.data?.values?.[0];
           const product = activeProducts(instance).find((item) => item.id === productId);
           if (!product) return interactionCallback(interaction, token, 4, { ...v2(container(text('📦 Este produto não está mais disponível. Atualize a loja e tente novamente.'))), flags: FLAGS_COMPONENTS_V2 | FLAGS_EPHEMERAL });
-          return interactionCallback(interaction, token, 4, { ...selectedProductResponse(instance, product), flags: FLAGS_COMPONENTS_V2 | FLAGS_EPHEMERAL });
+          return openPrivateCart(interaction, product.id);
         }
         if (customId === `nexpay:help:${instance.id}`) return chooseTicketCategory(interaction);
         if (customId.startsWith(`nexpay:ticket-category:${instance.id}`)) {

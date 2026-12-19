@@ -1,43 +1,25 @@
 {
-  "name": "purincash",
+  "name": "nex-discord-bot",
   "version": "1.0.0",
   "private": true,
-  "description": "Nex Pay — plataforma de pagamentos (processadora) com dashboard SaaS, login Discord, bot, webhook de saques e integração de Pix via StorM Wallet.",
+  "description": "Bot de vendas e tickets do Discord",
   "type": "commonjs",
-  "main": "server.js",
+  "main": "bot.js",
   "scripts": {
-    "start": "node server.js",
-    "dev": "node --watch server.js",
-    "test": "node --test",
-    "build:landing": "next build landing",
-    "prestart": "node scripts/check-landing.js"
+    "start": "node bot.js",
+    "test": "node --test"
   },
   "engines": {
     "node": ">=22.12.0"
   },
   "dependencies": {
     "@discordjs/voice": "^0.19.2",
-    "@fontsource-variable/inter": "^5.3.2",
-    "@tailwindcss/postcss": "^4.3.5",
     "dotenv": "^16.6.1",
     "express": "^5.1.0",
-    "framer-motion": "^15.0.3",
-    "lucide": "1.93.0",
-    "lucide-react": "^1.94.0",
-    "next": "^16.5.3",
     "qrcode": "1.5.4",
-    "react": "^19.3.1",
-    "react-dom": "^19.3.1",
-    "recharts": "^3.11.3",
-    "tailwindcss": "^4.3.5",
     "ws": "^8.23.0"
   },
   "devDependencies": {
-    "@resvg/resvg-js": "^2.6.2",
-    "@types/node": "^26.6.12",
-    "@types/react": "^19.3.4",
-    "@types/react-dom": "^19.3.0",
-    "lucide-static": "^1.93.0",
-    "typescript": "^5.9.3"
+    "@types/node": "^26.6.12"
   }
 }

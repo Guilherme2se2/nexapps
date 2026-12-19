@@ -1,6 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1254 1254">
-<defs><linearGradient id="n" x2=".8" y2="1"><stop stop-color="#8affc9"/><stop offset=".48" stop-color="#08e68b"/><stop offset="1" stop-color="#008a55"/></linearGradient><filter id="s"><feGaussianBlur stdDeviation="2"/></filter></defs>
-<image xlink:href="/assets/cards-real.png" width="1254" height="1254"/>
-<path d="M445 351h38l69 102V351h39v166h-37l-70-102v102h-39z" fill="#00e88c" opacity=".24" filter="url(#s)" transform="translate(3 4)"/>
-<path d="M445 351h38l69 102V351h39v166h-37l-70-102v102h-39z" fill="url(#n)" stroke="#b4ffdc" stroke-width="1.5"/>
-</svg>
