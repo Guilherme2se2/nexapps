@@ -100,6 +100,28 @@ function createPanelCommands({ instance, token, store, callback, reply, v2, cont
     if (controls.length) parts.push(row(...controls));
     return v2(container(...parts));
   }
+  function saveDraft(draft) {
+    const validIds = new Set((instance.products || []).map(p => p.id));
+    if (new Set(draft.productIds.filter(id => validIds.has(id))).size < 2) {
+      return 'Selecione pelo menos dois produtos válidos.';
+    }
+    const existing = (instance.salesPanels || []).find(p => p.id === draft.panelId || p.draftId === draft.id);
+    const input = panels.panelInput(draft, instance, existing || {});
+    if (input.error) return input.error;
+    delete draft.notice;
+    if (existing) {
+      Object.assign(existing, input, { id: existing.id, draftId: draft.id });
+      draft.panelId = existing.id;
+    } else {
+      const panelId = 'pnl_' + crypto.randomBytes(5).toString('hex');
+      const { id: _draftId, panelId: _panelId, ...data } = input;
+      (instance.salesPanels ||= []).push({ ...data, id: panelId, draftId: draft.id, createdAt: new Date().toISOString() });
+      draft.panelId = panelId;
+    }
+    delete draft.recovered;
+    store.save();
+    return null;
+  }
   async function command(i, name) {
     if (!owner(i)) return denied(i);
     if (name === 'criarpainel') {
@@ -177,6 +199,8 @@ function createPanelCommands({ instance, token, store, callback, reply, v2, cont
       }
       Object.assign(draft, { name, title: name, description, banner, detailsConfigured: true });
       delete draft.notice;
+      const error = saveDraft(draft);
+      if (error) draft.notice = error;
       store.save();
       return reply(i, view(draft, draft.selectionPage || 0), i.message ? 7 : 4);
     }
@@ -210,26 +234,10 @@ function createPanelCommands({ instance, token, store, callback, reply, v2, cont
       Object.assign(draft, fieldsOf(i)); store.save(); return reply(i, view(draft));
     }
     if (action === 'save') {
-      const validIds = new Set((instance.products || []).map(p => p.id));
-      if (new Set(draft.productIds.filter(id => validIds.has(id))).size < 2) {
-        return reply(i, view(draft), 7);
-      }
       if (!draft.detailsConfigured) return callback(i, token, 9, detailsForm(draft));
-      const existing = (instance.salesPanels || []).find(p => p.id === draft.panelId);
-      const input = panels.panelInput(draft, instance, existing || {});
-      if (input.error) {
-        draft.notice = input.error; store.save(); return reply(i, view(draft), 7);
-      }
-      delete draft.notice;
-      if (existing) Object.assign(existing, input, { id: existing.id, draftId: draft.id });
-      else {
-        const panelId = 'pnl_' + crypto.randomBytes(5).toString('hex');
-        const { id: _draftId, panelId: _panelId, ...data } = input;
-        (instance.salesPanels ||= []).push({ ...data, id: panelId, draftId: draft.id, createdAt: new Date().toISOString() });
-        draft.panelId = panelId;
-      }
-      delete draft.recovered;
-      store.save(); return reply(i, view(draft), 7);
+      const error = saveDraft(draft);
+      if (error) { draft.notice = error; store.save(); }
+      return reply(i, view(draft), 7);
     }
     if (action === 'back') return reply(i, view(draft), 7);
     if (action === 'publish') {
